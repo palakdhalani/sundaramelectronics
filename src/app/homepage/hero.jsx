@@ -198,7 +198,7 @@ export default function Hero() {
         id="hero-logo-slot"
         ref={heroLogoRef}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[270px] left-5 z-30 h-16 w-16 sm:bottom-32 sm:left-28 sm:h-44 sm:w-44 md:left-40 lg:left-52"
+        className="pointer-events-none absolute bottom-[260px] left-5 z-30 h-24 w-24 sm:bottom-32 sm:left-28 sm:h-44 sm:w-44 md:left-40 lg:left-52"
       />
 
       {/* Hero Content: Left-Aligned Block positioned in Lower-Middle/Right */}
