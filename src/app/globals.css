@@ -21,6 +21,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -28,6 +29,7 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
   top: 0 !important;
+  overflow-x: hidden;
 }
 
 /* Hide Google Translate top banner & tooltips permanently */
