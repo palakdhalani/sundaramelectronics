@@ -1,0 +1,65 @@
+import Image from "next/image";
+
+const CLIENT_LOGOS = [
+  { src: "/amnsindia.png", alt: "AM/NS India" },
+  { src: "/ashapura.png", alt: "Ashapura Group" },
+  { src: "/awl.png", alt: "AWL" },
+  { src: "/bfcl.png", alt: "BFCL" },
+  { src: "/bhujpolymers.png", alt: "Bhuj Polymers" },
+  { src: "/bngroup.png", alt: "BN Group" },
+  { src: "/dee.png", alt: "DEE" },
+  { src: "/friendsgroup.png", alt: "Friends Group" },
+  { src: "/gallantt.jpeg", alt: "Gallantt" },
+  { src: "/gokul.png", alt: "Gokul Agro" },
+  { src: "/jaquar.png", alt: "Jaquar" },
+  { src: "/jindalsaw.png", alt: "Jindal Saw" },
+  { src: "/oswal.png", alt: "Oswal" },
+  { src: "/pantanjali.png", alt: "Patanjali" },
+  { src: "/podar.png", alt: "Podar" },
+  { src: "/ratnamani.png", alt: "Ratnamani" },
+  { src: "/ratnamani finow.png", alt: "Ratnamani Finow" },
+  { src: "/shreerenuka.png", alt: "Shree Renuka Sugars" },
+  { src: "/shreeyam.png", alt: "Shreeyam" },
+  { src: "/shridutt.png", alt: "Shridutt" },
+  { src: "/ultratech.png", alt: "UltraTech" },
+  { src: "/venus.png", alt: "Venus" },
+  { src: "/welspun.png", alt: "Welspun Group" },
+];
+
+export default function Clients() {
+  return (
+    <section
+      id="clients"
+      aria-label="Our Clients"
+      className="w-full bg-white py-10 text-[#1C1C1C] sm:py-14"
+    >
+      <div className="mx-auto container px-6 sm:px-10 md:px-12">
+        {/* Top-Left Bold Uppercase Heading */}
+        <h2 className="text-2xl font-black tracking-wide text-[#1C1C1C] uppercase sm:text-3xl">
+          Our <span className="text-[#7B2D25]">Clients</span>
+        </h2>
+
+        {/* Architectural Hairline Grid (6 Columns matching reference) */}
+        <div className="mt-8 grid grid-cols-2 border-t border-l border-[#1C1C1C]/15 sm:grid-cols-3 lg:grid-cols-6">
+          {CLIENT_LOGOS.map((client) => (
+            <div
+              key={client.src}
+              className="group flex h-32 items-center justify-center border-r border-b border-[#1C1C1C]/15 bg-white p-4 transition-colors duration-200 hover:bg-[#7B2D25]/[0.04] sm:h-36"
+            >
+              <div className="relative h-16 w-36">
+                <Image
+                  src={client.src}
+                  alt={client.alt}
+                  fill
+                  unoptimized
+                  sizes="144px"
+                  className="object-contain object-center transition-transform duration-300 group-hover:scale-105"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
