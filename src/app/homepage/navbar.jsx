@@ -174,7 +174,7 @@ const Navbar = forwardRef(function Navbar(_, ref) {
                         className="h-20 w-20 shrink-0"
                     />
                     <span
-                        className={`absolute left-0 whitespace-nowrap text-sm font-extrabold tracking-[0.14em] transition-all duration-300 sm:text-base ${
+                        className={`absolute left-0 whitespace-nowrap text-[11px] font-extrabold tracking-[0.1em] transition-all duration-300 sm:text-base sm:tracking-[0.14em] ${
                             scrolledPastHero
                                 ? "pointer-events-none -translate-y-2 opacity-0"
                                 : "translate-y-0 opacity-100 text-white"
@@ -255,12 +255,21 @@ const Navbar = forwardRef(function Navbar(_, ref) {
                         onClick={() => setMenuOpen((prev) => !prev)}
                         aria-expanded={menuOpen}
                         aria-label="Toggle navigation menu"
-                        className={`inline-flex items-center justify-center rounded-lg border px-3 py-2 text-xs font-bold tracking-wider uppercase lg:hidden ${scrolledPastHero
-                            ? "border-white/50 text-white"
-                            : "border-[#7B2D25]/40 bg-white/80 text-[#7B2D25]"
-                            }`}
+                        className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors lg:hidden ${
+                            scrolledPastHero
+                                ? "border-[#1C1C1C]/20 text-[#1C1C1C]"
+                                : "border-white/40 bg-white/15 text-white"
+                        }`}
                     >
-                        {menuOpen ? "Close" : "Menu"}
+                        {menuOpen ? (
+                            <svg className="h-5 w-5 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        ) : (
+                            <svg className="h-5 w-5 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        )}
                     </button>
                 </div>
             </div>

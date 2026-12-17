@@ -193,21 +193,21 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Hero Logo Slot (aligned with text block, measured by Navbar for FLIP flight) */}
+      {/* Hero Logo Slot (above heading on mobile, aligned left on desktop) */}
       <div
         id="hero-logo-slot"
         ref={heroLogoRef}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-28 left-12 z-30 h-36 w-36 sm:bottom-32 sm:left-28 sm:h-44 sm:w-44 md:left-40 lg:left-52"
+        className="pointer-events-none absolute bottom-[270px] left-5 z-30 h-16 w-16 sm:bottom-32 sm:left-28 sm:h-44 sm:w-44 md:left-40 lg:left-52"
       />
 
       {/* Hero Content: Left-Aligned Block positioned in Lower-Middle/Right */}
       <div
         ref={contentRef}
-        className="absolute right-6 bottom-16 z-30 max-w-2xl text-left sm:right-14 sm:bottom-24 md:right-24"
+        className="absolute inset-x-5 bottom-8 z-30 max-w-2xl text-left sm:inset-x-auto sm:right-14 sm:bottom-24 md:right-24"
       >
-        <div className="flex items-center gap-5">
-          <h1 className="text-3xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
+        <div className="flex items-center justify-between gap-3 sm:justify-start sm:gap-5">
+          <h1 className="text-2xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
             Engineering Precision.
             <br />
             <span className="text-[#E06D61]">Delivering Excellence.</span>
@@ -216,7 +216,7 @@ export default function Hero() {
           <a
             href="#products"
             aria-label="Explore Products"
-            className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white text-xl font-bold text-[#7B2D25] shadow-lg transition-transform duration-300 hover:scale-110 hover:bg-[#7B2D25] hover:text-white"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-lg font-bold text-[#7B2D25] shadow-lg transition-transform duration-300 hover:scale-110 hover:bg-[#7B2D25] hover:text-white sm:h-14 sm:w-14 sm:text-xl"
           >
             ↗
           </a>
