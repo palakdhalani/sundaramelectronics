@@ -32,11 +32,11 @@ const Navbar = forwardRef(function Navbar(_, ref) {
 
     useEffect(() => {
         let rafId = null;
-        let heroOpened = window.scrollY > 20;
+        let heroOpened = window.scrollY > 150;
 
         const updatePosition = () => {
             const y = window.scrollY;
-            const visible = heroOpened || y > 20;
+            const visible = heroOpened || y > 150;
             setShowNavbar(visible);
 
             // Interpolate single logo flight from hero bottom-left to navbar top-left on normal scroll
