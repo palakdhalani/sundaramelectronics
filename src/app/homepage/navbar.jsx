@@ -5,10 +5,10 @@ import Image from "next/image";
 
 const NAV_LINKS = [
     { label: "Home", href: "#home" },
-    { label: "About Us", href: "#about" },
+    { label: "About Us", href: "/aboutuspage" },
     { label: "Products", href: "#products" },
     { label: "Blog", href: "#blog" },
-    { label: "Contact Us", href: "#contact" },
+    { label: "Contact Us", href: "/contactus" },
 ];
 
 const LANGUAGES = [
@@ -20,10 +20,10 @@ const LANGUAGES = [
     { code: "bn", label: "বাংলা", short: "বাং" },
 ];
 
-const Navbar = forwardRef(function Navbar(_, ref) {
+const Navbar = forwardRef(function Navbar({ alwaysVisible = false }, ref) {
     const [menuOpen, setMenuOpen] = useState(false);
-    const [showNavbar, setShowNavbar] = useState(false);
-    const [scrolledPastHero, setScrolledPastHero] = useState(false);
+    const [showNavbar, setShowNavbar] = useState(alwaysVisible);
+    const [scrolledPastHero, setScrolledPastHero] = useState(alwaysVisible);
     const [selectedLang, setSelectedLang] = useState(LANGUAGES[0]);
     const [langOpen, setLangOpen] = useState(false);
 
@@ -135,29 +135,31 @@ const Navbar = forwardRef(function Navbar(_, ref) {
     return (
         <>
             {/* Single Shared Floating Logo (physically interpolates from Hero bottom-left to Navbar top-left) */}
-            <a
-                ref={floatingLogoRef}
-                href="#home"
-                aria-label="Sundaram Electronics Home"
-                className="fixed top-0 left-0 z-[60] h-32 w-32 origin-top-left bg-transparent will-change-transform"
-                style={{ opacity: 0, pointerEvents: "none" }}
-            >
-                <Image
-                    src="/footer-logo.png"
-                    alt="Sundaram Electronics Logo"
-                    fill
-                    sizes="128px"
-                    className="object-contain mix-blend-multiply"
-                    priority
-                />
-            </a>
+            {!alwaysVisible && (
+                <a
+                    ref={floatingLogoRef}
+                    href="#home"
+                    aria-label="Sundaram Electronics Home"
+                    className="fixed top-0 left-0 z-[60] h-32 w-32 origin-top-left bg-transparent will-change-transform"
+                    style={{ opacity: 0, pointerEvents: "none" }}
+                >
+                    <Image
+                        src="/footer-logo.png"
+                        alt="Sundaram Electronics Logo"
+                        fill
+                        sizes="128px"
+                        className="object-contain mix-blend-multiply"
+                        priority
+                    />
+                </a>
+            )}
 
             <header
             ref={ref}
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out ${showNavbar
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out ${alwaysVisible || showNavbar
                 ? "translate-y-0 opacity-100"
                 : "-translate-y-4 pointer-events-none opacity-0"
-                } ${scrolledPastHero
+                } ${alwaysVisible || scrolledPastHero
                     ? "border-b border-[#1C1C1C]/10 bg-white text-[#1C1C1C] shadow-md"
                     : "bg-transparent text-white"
                 }`}
@@ -167,15 +169,26 @@ const Navbar = forwardRef(function Navbar(_, ref) {
 
             <div className="flex w-full items-center justify-between gap-5 px-5 py-2.5 sm:px-8 md:px-10">
                 {/* Left: Reserved Navbar Logo Slot + Brand Text at exact same left-0 position */}
-                <a href="#home" className="relative flex h-16 min-w-[200px] shrink-0 items-center">
+                <a href={alwaysVisible ? "/" : "#home"} className="relative flex h-16 min-w-[200px] shrink-0 items-center">
                     <div
                         ref={navSlotRef}
-                        aria-hidden="true"
-                        className="h-20 w-20 shrink-0"
-                    />
+                        aria-hidden={!alwaysVisible}
+                        className="flex h-20 w-20 shrink-0 items-center justify-start"
+                    >
+                        {alwaysVisible && (
+                            <Image
+                                src="/footer-logo.png"
+                                alt="Sundaram Electronics Logo"
+                                width={80}
+                                height={80}
+                                className="h-16 w-16 object-contain mix-blend-multiply sm:h-20 sm:w-20"
+                                priority
+                            />
+                        )}
+                    </div>
                     <span
                         className={`absolute left-0 whitespace-nowrap text-[11px] font-extrabold tracking-[0.1em] transition-all duration-300 sm:text-base sm:tracking-[0.14em] ${
-                            scrolledPastHero
+                            alwaysVisible || scrolledPastHero
                                 ? "pointer-events-none -translate-y-2 opacity-0"
                                 : "translate-y-0 opacity-100 text-white"
                         }`}
@@ -192,9 +205,9 @@ const Navbar = forwardRef(function Navbar(_, ref) {
                     {NAV_LINKS.map((link) => (
                         <a
                             key={link.href}
-                            href={link.href}
+                            href={alwaysVisible && link.href.startsWith("#") ? `/${link.href}` : link.href}
                             className={`text-sm font-semibold tracking-wide transition-colors sm:text-base ${
-                                scrolledPastHero
+                                alwaysVisible || scrolledPastHero
                                     ? "text-[#1C1C1C] hover:text-[#7B2D25]"
                                     : "text-white hover:opacity-80"
                             }`}
@@ -259,7 +272,7 @@ const Navbar = forwardRef(function Navbar(_, ref) {
                         aria-expanded={menuOpen}
                         aria-label="Toggle navigation menu"
                         className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border transition-colors lg:hidden ${
-                            scrolledPastHero
+                            alwaysVisible || scrolledPastHero
                                 ? "border-[#1C1C1C]/20 text-[#1C1C1C]"
                                 : "border-white/40 bg-white/15 text-white"
                         }`}
@@ -308,7 +321,7 @@ const Navbar = forwardRef(function Navbar(_, ref) {
                     {NAV_LINKS.map((link) => (
                         <a
                             key={link.href}
-                            href={link.href}
+                            href={alwaysVisible && link.href.startsWith("#") ? `/${link.href}` : link.href}
                             onClick={() => setMenuOpen(false)}
                             className="text-2xl font-bold tracking-wide text-white transition-transform duration-200 hover:scale-105 hover:text-white/80"
                         >

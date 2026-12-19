@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
+
+const HERO_WORDS = ["Simplified.", "Optimized.", "Streamlined."];
 
 export default function Hero() {
   const rootRef = useRef(null);
@@ -12,6 +14,32 @@ export default function Hero() {
   const splitWrapRef = useRef(null);
   const contentRef = useRef(null);
   const heroLogoRef = useRef(null);
+  const [wordIndex, setWordIndex] = useState(0);
+  const [charCount, setCharCount] = useState(HERO_WORDS[0].length);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    const currentWord = HERO_WORDS[wordIndex];
+    let timeout;
+
+    if (!isDeleting && charCount < currentWord.length) {
+      timeout = setTimeout(() => setCharCount((c) => c + 1), 85);
+    } else if (!isDeleting && charCount === currentWord.length) {
+      timeout = setTimeout(() => setIsDeleting(true), 1400);
+    } else if (isDeleting && charCount > 0) {
+      timeout = setTimeout(() => setCharCount((c) => c - 1), 50);
+    } else if (isDeleting && charCount === 0) {
+      setIsDeleting(false);
+      setWordIndex((i) => (i + 1) % HERO_WORDS.length);
+    }
+
+    return () => clearTimeout(timeout);
+  }, [charCount, isDeleting, wordIndex]);
 
   useEffect(() => {
     const prefersReducedMotion =
@@ -198,38 +226,48 @@ export default function Hero() {
         id="hero-logo-slot"
         ref={heroLogoRef}
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[260px] left-5 z-30 h-24 w-24 sm:bottom-32 sm:left-28 sm:h-44 sm:w-44 md:left-40 lg:left-52"
+        className="pointer-events-none absolute bottom-[310px] left-5 z-30 h-20 w-20 sm:bottom-32 sm:left-28 sm:h-44 sm:w-44 md:left-40 lg:left-52"
       />
 
       {/* Hero Content: Left-Aligned Block positioned in Lower-Middle/Right */}
       <div
         ref={contentRef}
-        className="absolute inset-x-5 bottom-8 z-30 max-w-2xl text-left sm:inset-x-auto sm:right-14 sm:bottom-24 md:right-24"
+        className="absolute inset-x-5 bottom-6 z-30 max-w-2xl text-left sm:inset-x-auto sm:right-14 sm:bottom-20 md:right-24"
       >
-        <div className="flex items-center justify-between gap-3 sm:justify-start sm:gap-5">
-          <h1 className="text-2xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
-            Engineering Precision.
-            <br />
-            <span className="text-[#E06D61]">Delivering Excellence.</span>
-          </h1>
+        <h1 className="text-2xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-5xl lg:text-6xl">
+          Procurement &amp;
+          <br />
+          Sourcing
+          <br />
+          <span className="inline-block min-h-[1.15em] text-[#E06D61]">
+            {HERO_WORDS[wordIndex].slice(0, charCount)}
+            <span className="ml-0.5 inline-block h-[0.9em] w-[3px] animate-pulse bg-[#E06D61] align-middle" />
+          </span>
+        </h1>
 
+        <p className="mt-4 text-sm font-semibold text-white/95 sm:text-base">
+          Keeping India&apos;s businesses running since 1978
+        </p>
+
+        <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.16em] text-white/70 sm:text-xs">
+          INDUSTRIAL &middot; COMMERCIAL INFRASTRUCTURE &middot; RESIDENTIAL
+          INFRASTRUCTURE
+        </p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-4">
           <a
             href="#products"
-            aria-label="Explore Products"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-lg font-bold text-[#7B2D25] shadow-lg transition-transform duration-300 hover:scale-110 hover:bg-[#7B2D25] hover:text-white sm:h-14 sm:w-14 sm:text-xl"
+            className="bg-[#7B2D25] px-6 py-3 text-xs font-bold text-white shadow-md transition-colors hover:bg-[#5E211B] sm:text-sm"
           >
-            ↗
+            Explore DigiServe
+          </a>
+          <a
+            href="#business-segments"
+            className="border border-white/40 bg-white/10 px-6 py-3 text-xs font-bold text-white backdrop-blur-sm transition-colors hover:bg-[#7B2D25] hover:border-[#7B2D25] sm:text-sm"
+          >
+            Explore Solutions
           </a>
         </div>
-
-        <p className="mt-4 text-xs leading-relaxed text-white/90 sm:text-sm">
-          We are a leading Manufacturer &amp; Supplier of BLDC Ceiling Fans,
-          Industrial Switchgear &amp; Control Panels.
-        </p>
-        <p className="mt-1 text-xs leading-relaxed text-white/65">
-          Precision Electrical &amp; Electronics Solutions — Sundaram
-          Electronics.
-        </p>
       </div>
     </section>
   );

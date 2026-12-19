@@ -6,10 +6,13 @@ import ThirdSection from "./homepage/3rd";
 // import FourthSection from "./homepage/4th";mene
 import Features from "./homepage/features";
 import Clients from "./homepage/clients";
-import FAQ from "./homepage/F&Q";
-import Blog from "./homepage/blog";
+// import FAQ from "./homepage/F&Q";
+// import Blog from "./homepage/blog";
 import Footer from "./homepage/footer";
 import Aboutuspage from "./homepage/aboutuspage";
+import Box from "./homepage/box";
+import Expertise from "./homepage/expertise";
+import Getintouch from "./homepage/getintouch";
 import WhatsAppButton from "./homepage/whatsapp";
 
 
@@ -21,13 +24,16 @@ export default function Home() {
       <Navbar />
       <Hero />
       <Aboutuspage />
+      <Box />
       {/* <ProductSec /> */}
       <ThirdSection />
       {/* <FourthSection /> */}
       <Features />
 <Clients />
-      <Blog />
-      <FAQ />
+<Expertise/>
+<Getintouch />
+      {/* <Blog /> */}
+      {/* <FAQ /> */}
       <Footer />
       <WhatsAppButton />
     </main>
