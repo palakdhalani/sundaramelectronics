@@ -5,131 +5,52 @@ import Image from "next/image";
 
 const PRODUCTS = [
   {
-    id: "product-1",
-    title: "U-Bend Tubes",
-    image: "/bldc_20250423172735133.jpeg",
-    icon: (
-      <svg
-        className="h-9 w-9"
-        viewBox="0 0 36 36"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-      >
-        <path d="M8 30V15a10 10 0 0 1 20 0v15" />
-        <path d="M12 30V15a6 6 0 0 1 12 0v15" />
-        <path d="M16 30V15a2 2 0 0 1 4 0v15" />
-      </svg>
-    ),
+    id: "control-panels",
+    title: "Control Panels",
+    image: "/controlpanel-image.webp",
+    logo: "/controlpanel-logo.webp",
   },
   {
-    id: "product-2",
-    title: "Heat Exchanger Tubes",
-    image: "/celing decorative fans.jpeg",
-    icon: (
-      <svg
-        className="h-9 w-9"
-        viewBox="0 0 36 36"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      >
-        <circle cx="18" cy="11" r="2.8" />
-        <circle cx="14" cy="17" r="2.8" />
-        <circle cx="22" cy="17" r="2.8" />
-        <circle cx="10" cy="23" r="2.8" />
-        <circle cx="18" cy="23" r="2.8" />
-        <circle cx="26" cy="23" r="2.8" />
-      </svg>
-    ),
+    id: "digital-multimeters",
+    title: "Digital Multimeters",
+    image: "/digitalmultimeter-image.webp",
+    logo: "/digitalmultimeter-logo.webp",
   },
   {
-    id: "product-3",
-    title: "Seamless Pipes",
-    image: "/premuim celing fans.png",
-    icon: (
-      <svg
-        className="h-9 w-9"
-        viewBox="0 0 36 36"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-      >
-        <circle cx="18" cy="12" r="4.5" />
-        <circle cx="13" cy="22" r="4.5" />
-        <circle cx="23" cy="22" r="4.5" />
-      </svg>
-    ),
+    id: "industrial-fans",
+    title: "Industrial Fans",
+    image: "/industrialfan-image.webp",
+    logo: "/industrialfan-logo.webp",
   },
   {
-    id: "product-4",
-    title: "Instrumentation Tubes",
-    image: "/standard celing fans.jpeg",
-    icon: (
-      <svg
-        className="h-9 w-9"
-        viewBox="0 0 36 36"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-      >
-        <circle cx="18" cy="12" r="4.5" />
-        <circle cx="13" cy="22" r="4.5" />
-        <circle cx="23" cy="22" r="4.5" />
-      </svg>
-    ),
+    id: "lighting",
+    title: "Lighting",
+    image: "/lighting-image.png",
+    logo: "/lighting-logo.webp",
   },
   {
-    id: "product-5",
-    title: "Welded Pipes",
-    image: "/hero-electronics.jpg",
-    icon: (
-      <svg
-        className="h-9 w-9"
-        viewBox="0 0 36 36"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-      >
-        <path d="M18 8a10 10 0 0 1 0 20" />
-        <path d="M18 28a10 10 0 0 1 0-20" />
-      </svg>
-    ),
+    id: "mcb-switchgear",
+    title: "MCB & Switchgear",
+    image: "/mcb-image.webp",
+    logo: "/mcb-logo.webp",
   },
   {
-    id: "product-6",
-    title: "Pipe Fittings",
-    image: "/hero-bg.jpg",
-    icon: (
-      <svg
-        className="h-9 w-9"
-        viewBox="0 0 36 36"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="4.5"
-        strokeLinecap="butt"
-      >
-        <path d="M11 26c0-8.28 6.72-15 15-15" />
-      </svg>
-    ),
+    id: "racold-bajaj",
+    title: "Racold & Bajaj",
+    image: "/racoldbajaj-image.webp",
+    logo: "/racoldbajaj-logo.webp",
   },
   {
-    id: "product-7",
-    title: "Flanges & Headers",
-    image: "/hero.jpeg",
-    icon: (
-      <svg
-        className="h-9 w-9"
-        viewBox="0 0 36 36"
-        fill="currentColor"
-      >
-        <rect x="4" y="13" width="3" height="10" />
-        <rect x="29" y="13" width="3" height="10" />
-        <rect x="7" y="15" width="22" height="6" />
-        <rect x="13" y="12" width="3" height="3" />
-        <rect x="20" y="21" width="3" height="3" />
-      </svg>
-    ),
+    id: "werma-autonics",
+    title: "Werma & Autonics",
+    image: "/wermaAutonics-image.png",
+    logo: "/wermaAutonics-logo.png",
+  },
+  {
+    id: "wires-cables",
+    title: "Wires & Cables",
+    image: "/wirecables-image.webp",
+    logo: "/wirecables-logo.webp",
   },
 ];
 
@@ -163,11 +84,10 @@ export default function ThirdSection() {
                 onClick={() =>
                   setActiveIndex((prev) => (prev === idx ? null : idx))
                 }
-                className={`relative w-full flex-none cursor-pointer overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-full sm:w-auto ${
-                  isActive
-                    ? "h-60 sm:flex-[3.8_1_0%]"
-                    : "h-20 sm:flex-[1_1_0%]"
-                }`}
+                className={`relative w-full flex-none cursor-pointer overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-full sm:w-auto ${isActive
+                  ? "h-60 sm:flex-[3.8_1_0%]"
+                  : "h-20 sm:flex-[1_1_0%]"
+                  }`}
               >
                 {/* Background Product Image */}
                 <Image
@@ -180,11 +100,10 @@ export default function ThirdSection() {
 
                 {/* Subtle Dark Overlay (transitions smoothly on active) */}
                 <div
-                  className={`absolute inset-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    isActive
-                      ? "bg-gradient-to-t from-black/80 via-black/25 to-black/15 opacity-100"
-                      : "bg-gradient-to-t from-black/60 via-black/20 to-black/10 opacity-90"
-                  }`}
+                  className={`absolute inset-0 transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${isActive
+                    ? "bg-gradient-to-t from-black/95 via-black/45 to-black/15 opacity-100"
+                    : "bg-gradient-to-t from-black/85 via-black/35 to-black/10 opacity-95"
+                    }`}
                 />
 
                 {/* Bottom Icon + Title Reveal */}
@@ -193,17 +112,21 @@ export default function ThirdSection() {
                     isActive ? "justify-start gap-4" : "justify-center"
                   }`}
                 >
-                  <div className="shrink-0">{product.icon}</div>
+                  <div className="relative h-20 w-20 shrink-0 sm:h-24 sm:w-24">
+                    <Image
+                      src={product.logo}
+                      alt=""
+                      fill
+                      sizes="96px"
+                      className="object-contain mix-blend-screen"
+                    />
+                  </div>
 
-                  <span
-                    className={`whitespace-nowrap text-base font-bold tracking-wide text-white transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:text-lg ${
-                      isActive
-                        ? "translate-x-0 opacity-100 delay-150"
-                        : "pointer-events-none w-0 -translate-x-3 overflow-hidden opacity-0"
-                    }`}
-                  >
-                    {product.title}
-                  </span>
+                  {isActive && (
+                    <span className="whitespace-nowrap text-xl font-bold leading-tight tracking-wide text-white sm:text-2xl">
+                      {product.title}
+                    </span>
+                  )}
                 </div>
               </div>
             );

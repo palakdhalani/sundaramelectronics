@@ -152,7 +152,39 @@ export default function StatsBox() {
       className="w-full bg-white py-10 sm:py-14"
     >
       <div className="mx-auto container px-6 sm:px-10 md:px-12">
-        <div className="relative overflow-hidden rounded-none bg-[#7B2D25] px-6 py-10 text-white shadow-xl sm:px-10 sm:py-12">
+        <div className="relative overflow-hidden rounded-xl bg-[#7B2D25] px-6 py-10 text-white shadow-xl sm:px-10 sm:py-12">
+          {/* Subtle SE Monogram Watermark (from logo) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 140"
+            className="pointer-events-none absolute -top-4 left-0 h-56 w-48 -rotate-12 select-none text-white/[0.08] sm:h-64 sm:w-56"
+            fill="currentColor"
+          >
+            {/* Outer blocky S */}
+            <path d="M24 10h72l14 14v24H76V34H44v22l66 20v40l-14 14H24L10 116V90h34v16h32V84L10 64V24L24 10z" />
+            {/* Nested E in lower-right */}
+            <path
+              d="M68 68h28v10H78v8h14v10H78v8h18v10H68V68z"
+              fill="#7B2D25"
+            />
+          </svg>
+
+          {/* Subtle SE Monogram Watermark (from logo) */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 120 140"
+            className="pointer-events-none absolute -top-4 left-0 h-56 w-48 -rotate-12 select-none text-white/[0.08] sm:h-64 sm:w-56"
+            fill="currentColor"
+          >
+            {/* Outer blocky S */}
+            <path d="M24 10h72l14 14v24H76V34H44v22l66 20v40l-14 14H24L10 116V90h34v16h32V84L10 64V24L24 10z" />
+            {/* Nested E in lower-right */}
+            <path
+              d="M68 68h28v10H78v8h14v10H78v8h18v10H68V68z"
+              fill="#7B2D25"
+            />
+          </svg>
+
           <div className="relative z-10 grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
             {STATS.map((stat, idx) => (
               <div
