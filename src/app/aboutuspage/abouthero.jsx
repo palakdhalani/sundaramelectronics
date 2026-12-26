@@ -1,71 +1,68 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 
+const HEADING_LINES = ["Keeping", "Industries", "Powered and", "Businesses"];
+
 export default function AboutHero() {
-    const contentRef = useRef(null);
+    const sectionRef = useRef(null);
 
     useEffect(() => {
-        const prefersReducedMotion =
-            typeof window !== "undefined" &&
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const prefersReducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
 
         if (prefersReducedMotion) return;
 
         const ctx = gsap.context(() => {
-            gsap.fromTo(
-                contentRef.current,
-                { opacity: 0, y: 24 },
-                { opacity: 1, y: 0, duration: 0.9, ease: "power3.out" }
-            );
-        });
+            gsap.timeline({ defaults: { ease: "power3.out" } })
+                .from("[data-hero-bg]", { opacity: 0, x: 60, duration: 1.2 })
+                .from(
+                    "[data-hero-line]",
+                    { opacity: 0, y: 32, duration: 0.8, stagger: 0.1 },
+                    0.1
+                )
+                .from("[data-hero-copy]", { opacity: 0, y: 20, duration: 0.7 }, 0.6);
+        }, sectionRef);
 
         return () => ctx.revert();
     }, []);
 
     return (
-        <section className="relative flex h-screen w-full items-center justify-center overflow-hidden bg-black">
-            {/* Full-Bleed Background Image */}
-            <Image
-                src="/bgimage.jpeg"
-                alt="Sundaram Electronics industrial manufacturing"
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-black/40" />
-
-            {/* Hero Content: Same positioning & typography as Homepage Hero, with About Us text */}
-            <div
-                ref={contentRef}
-                className="absolute inset-x-5 bottom-10 z-10 max-w-2xl text-left sm:inset-x-auto sm:right-14 sm:bottom-24 md:right-24"
+        <section
+            ref={sectionRef}
+            className="relative flex min-h-[88svh] w-full items-start overflow-hidden bg-[linear-gradient(120deg,#F9ECE9_0%,#FDF9F8_35%,#F8F1EC_65%,#FBF3E2_100%)] pt-[84px] lg:items-center"
+        >
+            {/* Oversized watermark, bleeding off the right edge */}
+            <p
+                data-hero-bg
+                className="pointer-events-none absolute -right-[2vw] bottom-6 select-none text-right text-[34vw] font-bold uppercase leading-[0.84] tracking-[-0.04em] whitespace-nowrap text-[#7B2D25]/[0.07] lg:top-[84px] lg:bottom-auto lg:text-[min(26.5vw,46svh)]"
             >
-                <div className="flex items-center justify-between gap-3 sm:justify-start sm:gap-5">
-                    <h1 className="text-3xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl">
-                        About Us.
-                        <br />
-                        <span className="text-[#E06D61]">Sundaram Electronics.</span>
-                    </h1>
+                Since
+                <br />
+                2001
+            </p>
 
-                    <a
-                        href="#about-story"
-                        aria-label="Explore About Us"
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-lg font-bold text-[#7B2D25] shadow-lg transition-transform duration-300 hover:scale-110 hover:bg-[#7B2D25] hover:text-white sm:h-14 sm:w-14 sm:text-xl"
-                    >
-                        ↗
-                    </a>
-                </div>
+            <div className="relative z-10 w-full px-5 py-14 sm:px-12 lg:px-[12.5vw]">
+                <h1 className="text-[clamp(2.25rem,5.2vw,5.5rem)] font-bold leading-[1.02] tracking-[-0.045em] text-[#1C1C1C]">
+                    {HEADING_LINES.map((line) => (
+                        <span key={line} data-hero-line className="block">
+                            {line}{" "}
+                        </span>
+                    ))}
+                    <span data-hero-line className="block text-[#7B2D25]">
+                        Moving.
+                    </span>
+                </h1>
 
-                <p className="mt-4 text-xs leading-relaxed text-white/90 sm:text-sm">
-                    We are a leading Manufacturer &amp; Supplier of BLDC Ceiling Fans,
-                    Industrial Switchgear &amp; Control Panels.
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-white/65">
-                    Precision Electrical &amp; Electronics Solutions — Sundaram
-                    Electronics.
+                <p
+                    data-hero-copy
+                    className="mt-5 max-w-[600px] text-base leading-[1.7] text-[#1C1C1C]/80 sm:text-justify sm:text-[17px]"
+                >
+                    For nearly two decades, we have combined industry expertise,
+                    long-term partnerships, and reliable after sales to support
+                    businesses at every stage of their procurement journey.
                 </p>
             </div>
         </section>

@@ -1,10 +1,12 @@
 import Navbar from "../homepage/navbar";
 import Footer from "../homepage/footer";
 import AboutHero from "./abouthero";
-import AboutSectionOne from "./1st";
-import AboutSectionTwo from "./second";
+import StorySection from "./story";
 import FoundersSection from "./founders";
 import JourneySection from "./journey";
+import OurMissionSection from "./ourmission";
+import HowWeWorkSection from "./howwork";
+import FutureSection from "./future";
 
 export default function AboutUsPage() {
     return (
@@ -12,12 +14,12 @@ export default function AboutUsPage() {
             <Navbar alwaysVisible />
             <main>
                 <AboutHero />
-                <div id="about-story">
-                    <AboutSectionOne />
-                </div>
-                <AboutSectionTwo />
-                <FoundersSection />
+                <StorySection />
                 <JourneySection />
+                <OurMissionSection />
+                <HowWeWorkSection />
+                <FoundersSection />
+                <FutureSection />
             </main>
             <Footer />
         </>
