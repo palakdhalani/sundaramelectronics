@@ -1,5 +1,5 @@
-// Starting content for the admin panel, copied from the live website.
-// The panel has no database yet: edits live in memory until the page reloads.
+// Every page, section and field that can be edited, with its starting content.
+// Saved edits live in MongoDB and are laid over this (see src/lib/content.js).
 
 const text = (key, label, extra) => ({ key, label, type: "text", ...extra });
 const area = (key, label, extra) => ({ key, label, type: "textarea", ...extra });
@@ -56,12 +56,22 @@ const HOME = {
         section(
             "intro",
             "About intro",
-            [EYEBROW, HEADING, BODY, text("button", "Button text")],
+            [
+                EYEBROW,
+                HEADING,
+                BODY,
+                area("highlights", "Highlights", { hint: "One per line.", rows: 6 }),
+                text("button", "Button text"),
+                text("years", "Years of experience", { hint: "Number on the maroon badge." }),
+            ],
             {
                 eyebrow: "About Friends Group",
                 heading: "Building Industries. Enabling Economies.",
                 body: "Founded in 1980 at Kandla Port, Friends Group began its journey with a clear commitment to reliability, ethics, and operational excellence. What started as a port-centric services enterprise has evolved into a diversified business group with a strong industrial foundation.",
+                highlights:
+                    "Diversified Operations\nRegional Expertise\nAsset-Backed Infrastructure\nGlobal Market Reach\nStrategic Port Presence\nConsistent Performance",
                 button: "Discover More About Friends Group",
+                years: "40",
             }
         ),
         section(
@@ -164,9 +174,16 @@ const ABOUT = {
         section(
             "hero",
             "Hero",
-            [HEADING, BODY, text("watermark", "Large background text")],
+            [
+                area("heading", "Heading", {
+                    hint: "Each line here is one line on the page. The last one is maroon.",
+                    rows: 5,
+                }),
+                BODY,
+                text("watermark", "Large background text"),
+            ],
             {
-                heading: "Keeping Industries Powered and Businesses Moving.",
+                heading: "Keeping\nIndustries\nPowered and\nBusinesses\nMoving.",
                 body: "For nearly two decades, we have combined industry expertise, long-term partnerships, and reliable after sales to support businesses at every stage of their procurement journey.",
                 watermark: "Since 2001",
             }
@@ -178,6 +195,7 @@ const ABOUT = {
                 HEADING,
                 list("items", "Chapters", "chapter", [
                     text("label", "Menu name"),
+                    text("year", "Year (optional)"),
                     ...TITLE_BODY,
                 ]),
             ],
@@ -186,6 +204,7 @@ const ABOUT = {
                 items: withIds("chapter", [
                     {
                         label: "Foundation",
+                        year: "2001",
                         title: "Built on trust. Driven by relationships.",
                         body: "Founded in 2001 by brothers Dhirendra Sanklecha and Kamalkishor Sanklecha, Sundaram Electricals began as an electrical products distributor with a simple belief: businesses deserve a sourcing partner they can rely on. That belief laid the foundation for a company built on integrity, long-term relationships, and consistent service.",
                     },
@@ -357,6 +376,17 @@ export const LISTS = {
         fields: [
             text("title", "Company name", { required: true }),
             image("image", "Logo"),
+            {
+                key: "size",
+                label: "Size on the website",
+                type: "select",
+                options: [
+                    { value: "normal", label: "Normal" },
+                    { value: "small", label: "Small" },
+                    { value: "large", label: "Large" },
+                    { value: "xl", label: "Extra large" },
+                ],
+            },
         ],
     },
     team: {
@@ -377,28 +407,28 @@ export const LISTS = {
 
 const CLIENTS = [
     ["AM/NS India", "/amnsindia.png"],
-    ["Ashapura Group", "/ashapura.png"],
+    ["Ashapura Group", "/ashapura.png", "large"],
     ["AWL", "/awl.png"],
-    ["BFCL", "/bfcl.png"],
-    ["Bhuj Polymers", "/bhujpolymers.png"],
+    ["BFCL", "/bfcl.png", "large"],
+    ["Bhuj Polymers", "/bhujpolymers.png", "large"],
     ["BN Group", "/bngroup.png"],
     ["DEE", "/dee.png"],
     ["Friends Group", "/friendsgroup.png"],
-    ["Gallantt", "/gallantt.jpeg"],
+    ["Gallantt", "/gallantt.jpeg", "small"],
     ["Gokul Agro", "/gokul.png"],
     ["Jaquar", "/jaquar.png"],
-    ["Jindal Saw", "/jindalsaw.png"],
+    ["Jindal Saw", "/jindalsaw.png", "large"],
     ["Oswal", "/oswal.png"],
     ["Patanjali", "/pantanjali.png"],
     ["Podar", "/podar.png"],
-    ["Ratnamani", "/ratnamani.png"],
-    ["Ratnamani Finow", "/ratnamani finow.png"],
+    ["Ratnamani", "/ratnamani.png", "large"],
+    ["Ratnamani Finow", "/ratnamani finow.png", "xl"],
     ["Shree Renuka Sugars", "/shreerenuka.png"],
     ["Shreeyam", "/shreeyam.png"],
     ["Shridutt", "/shridutt.png"],
     ["UltraTech", "/ultratech.png"],
     ["Venus", "/venus.png"],
-    ["Welspun Group", "/welspun.png"],
+    ["Welspun Group", "/welspun.png", "large"],
 ];
 
 const PRODUCTS = [
@@ -430,6 +460,7 @@ export const SETTINGS_GROUPS = [
         fields: [
             text("linkedin", "LinkedIn", { inputType: "url", wide: true }),
             text("instagram", "Instagram", { inputType: "url", wide: true }),
+            text("maps", "Google Maps", { inputType: "url", wide: true }),
         ],
     },
     {
@@ -440,10 +471,6 @@ export const SETTINGS_GROUPS = [
             text("msme", "MSME number"),
             text("gst", "GST number"),
         ],
-    },
-    {
-        title: "Logo",
-        fields: [image("logo", "Website logo", { wide: true })],
     },
 ];
 
@@ -456,7 +483,7 @@ export const INITIAL_CONTENT = {
         ),
         clients: withIds(
             "client",
-            CLIENTS.map(([title, img]) => ({ title, image: img }))
+            CLIENTS.map(([title, img, size = "normal"]) => ({ title, image: img, size }))
         ),
         team: withIds("person", [
             {
@@ -484,53 +511,13 @@ export const INITIAL_CONTENT = {
             "Plot No: 255, opp. PGVCL office, Sector 1A, Gandhidham, Gujarat 370201",
         linkedin: "https://www.linkedin.com/company/sundaram-electricals/",
         instagram: "https://www.instagram.com/sundaramelectrical/",
+        maps: "https://maps.app.goo.gl/sPzs3ob6yCWRWisM9?g_st=ic",
         tagline:
             "Local expertise, lasting partnerships. Delivering assurance you can rely on.",
         copyright: "© 2026 Sundaram Electronics. All rights reserved.",
         msme: "UDYAM-GJ-13-0003458",
         gst: "24CFSPS0285L1ZR",
-        logo: "/logo.png",
     },
 };
 
 export const ENQUIRY_STATUSES = ["New", "In progress", "Closed"];
-
-// Invented examples so the enquiries screen can be reviewed. Replace with real
-// form submissions once the forms are connected.
-export const SAMPLE_ENQUIRIES = [
-    {
-        id: "sample-1",
-        name: "Sample customer 1",
-        company: "Sample company",
-        email: "customer1@example.com",
-        phone: "00000 00001",
-        type: "Industrial Procurement",
-        source: "Home page form",
-        message:
-            "This is where the customer's message will appear. For example, a request for a quote on MCBs and control panels.",
-        status: "New",
-    },
-    {
-        id: "sample-2",
-        name: "Sample customer 2",
-        company: "",
-        email: "customer2@example.com",
-        phone: "",
-        type: "",
-        source: "Contact page form",
-        message:
-            "The contact page form only asks for a name, email and message, so the other details stay empty.",
-        status: "In progress",
-    },
-    {
-        id: "sample-3",
-        name: "Sample customer 3",
-        company: "Sample company",
-        email: "customer3@example.com",
-        phone: "00000 00003",
-        type: "Residential Infrastructure",
-        source: "Home page form",
-        message: "An enquiry that has been answered and closed.",
-        status: "Closed",
-    },
-];

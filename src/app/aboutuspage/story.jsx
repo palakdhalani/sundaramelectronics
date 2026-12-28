@@ -1,41 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { sentences } from "../../lib/text";
 
-const CHAPTERS = [
-    {
-        id: "foundation",
-        label: "Foundation",
-        year: "2001",
-        heading: ["Built on trust.", "Driven by relationships."],
-        body: "Founded in 2001 by brothers Dhirendra Sanklecha and Kamalkishor Sanklecha, Sundaram Electricals began as an electrical products distributor with a simple belief: businesses deserve a sourcing partner they can rely on. That belief laid the foundation for a company built on integrity, long-term relationships, and consistent service.",
-        Art: SwitchgearArt,
-    },
-    {
-        id: "evolution",
-        label: "Evolution",
-        heading: ["Growing with our customers.", "Evolving with their needs."],
-        body: "As industries evolved, so did Sundaram Electricals. What began as an electrical products business has steadily expanded into an integrated sourcing and procurement company, strengthening capabilities, broadening product categories, and building a presence across India to support changing customer requirements.",
-        Art: SupplyArt,
-    },
-    {
-        id: "today",
-        label: "Today",
-        heading: ["One connected ecosystem.", "Multiple ways to procure."],
-        body: "Today, Sundaram Electricals brings together products, technical expertise, digital capabilities, and a nationwide fulfilment network to support procurement across electrical, industrial, commercial infrastructure, residential infrastructure, solar, and project requirements. Through digital solutions and an omnichannel approach, customers can choose the procurement experience that best suits their business.",
-        Art: NetworkArt,
-    },
-    {
-        id: "looking-ahead",
-        label: "Looking Ahead",
-        heading: ["Building for tomorrow.", "Guided by our values."],
-        body: "While technology, industries, and customer expectations continue to evolve, our commitment remains unchanged. Guided by experienced leadership and strengthened by the next generation of professionals, Sundaram Electricals continues to invest in people, technology, and capabilities that support long-term, sustainable growth while remaining true to the values established over two decades ago.",
-        Art: CatalogueArt,
-    },
-];
+// Used in turn, in the order of the chapters
+const ART = [SwitchgearArt, SupplyArt, NetworkArt, CatalogueArt];
 
-export default function StorySection() {
-    const [active, setActive] = useState(CHAPTERS[0].id);
+export default function StorySection({ content }) {
+    const chapters = content.items;
+    const [active, setActive] = useState(chapters[0]?.id);
     const chapterRefs = useRef([]);
 
     // A chapter is active while it crosses a line 35% down the viewport.
@@ -64,7 +37,7 @@ export default function StorySection() {
                         id="story-title"
                         className="text-3xl font-bold tracking-tight lg:text-4xl"
                     >
-                        About Sundaram
+                        {content.heading}
                     </h2>
                     <span
                         aria-hidden="true"
@@ -76,7 +49,7 @@ export default function StorySection() {
                         className="sticky top-[84px] z-20 -mx-5 mt-5 border-b border-[#1C1C1C]/10 bg-white px-5 sm:-mx-12 sm:px-12 lg:static lg:mx-0 lg:mt-8 lg:border-0 lg:px-0"
                     >
                         <ol className="flex justify-between gap-3 sm:justify-start sm:gap-8 lg:flex-col lg:gap-2">
-                            {CHAPTERS.map(({ id, label }, index) => {
+                            {chapters.map(({ id, label }, index) => {
                                 const isActive = active === id;
                                 return (
                                     <li key={id}>
@@ -102,7 +75,9 @@ export default function StorySection() {
                 </div>
 
                 <div>
-                    {CHAPTERS.map(({ id, label, year, heading, body, Art }, index) => (
+                    {chapters.map(({ id, label, year, title, body }, index) => {
+                        const Art = ART[index % ART.length];
+                        return (
                         <article
                             key={id}
                             id={id}
@@ -130,16 +105,19 @@ export default function StorySection() {
                                     )}
                                 </p>
                                 <h3 className="mt-4 text-[26px] leading-[1.2] font-bold tracking-tight sm:text-4xl">
-                                    {heading[0]}
-                                    <br />
-                                    {heading[1]}
+                                    {sentences(title).map((sentence) => (
+                                        <span key={sentence} className="block">
+                                            {sentence}
+                                        </span>
+                                    ))}
                                 </h3>
                                 <p className="mt-5 text-base leading-[1.75] text-[#1C1C1C]/80 sm:text-justify sm:text-[17px]">
                                     {body}
                                 </p>
                             </div>
                         </article>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
         </section>

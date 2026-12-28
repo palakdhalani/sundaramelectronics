@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { sendEnquiry } from "../actions";
 
-export default function ContactSection() {
-    const [submitted, setSubmitted] = useState(false);
+export default function ContactSection({ content }) {
+    // A new key after "Send Another" starts the form afresh
+    const [round, setRound] = useState(0);
     const bubble1Ref = useRef(null);
     const bubble2Ref = useRef(null);
     const mailRef = useRef(null);
@@ -63,11 +65,6 @@ export default function ContactSection() {
 
         return () => ctx.revert();
     }, []);
-
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        setSubmitted(true);
-    };
 
     return (
         <section className="flex min-h-screen w-full items-center bg-white px-5 pt-28 pb-24 sm:px-10 sm:pt-36 lg:px-16">
@@ -166,59 +163,101 @@ export default function ContactSection() {
                 {/* Right Side: Clean Minimal Form matching Reference */}
                 <div className="mx-auto w-full max-w-xl lg:col-span-6">
                     <h1 className="mb-10 text-center text-4xl font-bold tracking-[0.14em] text-[#23223A] uppercase sm:text-5xl">
-                        CONTACT US
+                        {content.heading}
                     </h1>
 
-                    {submitted ? (
-                        <div className="rounded-3xl bg-[#F9EAE3] p-8 text-center">
-                            <span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#7B2D25] text-lg font-bold text-white">
-                                ✓
-                            </span>
-                            <h2 className="text-xl font-bold text-[#23223A]">
-                                Message Sent!
-                            </h2>
-                            <p className="mt-2 text-sm text-[#4A4A4A]">
-                                Thank you for contacting Sundaram Electronics. We will get back
-                                to you shortly.
-                            </p>
-                            <button
-                                type="button"
-                                onClick={() => setSubmitted(false)}
-                                className="mt-6 rounded-full bg-[#23223A] px-7 py-2.5 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:bg-[#7B2D25]"
-                            >
-                                Send Another
-                            </button>
-                        </div>
-                    ) : (
-                        <form onSubmit={handleSubmit} className="space-y-5">
-                            <input
-                                type="text"
-                                required
-                                placeholder="Name"
-                                className="w-full rounded-2xl bg-[#F5E4DC] px-6 py-4 text-base font-medium text-[#23223A] placeholder-[#6E5C55] outline-none transition-colors focus:ring-2 focus:ring-[#7B2D25]/40"
-                            />
-                            <input
-                                type="email"
-                                required
-                                placeholder="Email"
-                                className="w-full rounded-2xl bg-[#F5E4DC] px-6 py-4 text-base font-medium text-[#23223A] placeholder-[#6E5C55] outline-none transition-colors focus:ring-2 focus:ring-[#7B2D25]/40"
-                            />
-                            <textarea
-                                rows={6}
-                                required
-                                placeholder="Message"
-                                className="w-full resize-none rounded-2xl bg-[#F5E4DC] px-6 py-4 text-base font-medium text-[#23223A] placeholder-[#6E5C55] outline-none transition-colors focus:ring-2 focus:ring-[#7B2D25]/40"
-                            />
-                            <button
-                                type="submit"
-                                className="w-full rounded-full bg-[#23223A] py-4 text-base font-bold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7B2D25]"
-                            >
-                                SUBMIT
-                            </button>
-                        </form>
-                    )}
+                    <ContactForm
+                        key={round}
+                        content={content}
+                        onAgain={() => setRound(round + 1)}
+                    />
                 </div>
             </div>
         </section>
+    );
+}
+
+function ContactForm({ content, onAgain }) {
+    const [state, action, pending] = useActionState(sendEnquiry, {});
+
+    if (state.sent) {
+        return (
+            <div className="rounded-3xl bg-[#F9EAE3] p-8 text-center">
+                <span className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#7B2D25] text-lg font-bold text-white">
+                    ✓
+                </span>
+                <h2 className="text-xl font-bold text-[#23223A]">
+                    {content.sentHeading}
+                </h2>
+                <p className="mt-2 text-sm text-[#4A4A4A]">
+                    {content.sentBody}
+                </p>
+                <button
+                    type="button"
+                    onClick={onAgain}
+                    className="mt-6 rounded-full bg-[#23223A] px-7 py-2.5 text-xs font-bold tracking-wider text-white uppercase transition-colors hover:bg-[#7B2D25]"
+                >
+                    Send Another
+                </button>
+            </div>
+        );
+    }
+
+    return (
+        <form
+            // Submitted by hand so that the text stays in place if sending fails
+            onSubmit={(event) => {
+                event.preventDefault();
+                const data = new FormData(event.currentTarget);
+                startTransition(() => action(data));
+            }}
+            className="space-y-5"
+        >
+            <input type="hidden" name="source" value="contact" />
+            <input
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+            />
+            <input
+                type="text"
+                required
+                name="name"
+                autoComplete="name"
+                aria-label="Name"
+                placeholder="Name"
+                className="w-full rounded-2xl bg-[#F5E4DC] px-6 py-4 text-base font-medium text-[#23223A] placeholder-[#6E5C55] outline-none transition-colors focus:ring-2 focus:ring-[#7B2D25]/40"
+            />
+            <input
+                type="email"
+                required
+                name="email"
+                autoComplete="email"
+                aria-label="Email"
+                placeholder="Email"
+                className="w-full rounded-2xl bg-[#F5E4DC] px-6 py-4 text-base font-medium text-[#23223A] placeholder-[#6E5C55] outline-none transition-colors focus:ring-2 focus:ring-[#7B2D25]/40"
+            />
+            <textarea
+                rows={6}
+                required
+                name="message"
+                aria-label="Message"
+                placeholder="Message"
+                className="w-full resize-none rounded-2xl bg-[#F5E4DC] px-6 py-4 text-base font-medium text-[#23223A] placeholder-[#6E5C55] outline-none transition-colors focus:ring-2 focus:ring-[#7B2D25]/40"
+            />
+            <button
+                type="submit"
+                disabled={pending}
+                className="w-full rounded-full bg-[#23223A] py-4 text-base font-bold tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#7B2D25] disabled:opacity-60"
+            >
+                {pending ? "Sending…" : "Submit"}
+            </button>
+            <p role="status" className="text-center text-sm font-semibold text-[#A3271B]">
+                {state.error}
+            </p>
+        </form>
     );
 }

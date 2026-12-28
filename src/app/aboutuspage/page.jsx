@@ -7,21 +7,29 @@ import JourneySection from "./journey";
 import OurMissionSection from "./ourmission";
 import HowWeWorkSection from "./howwork";
 import FutureSection from "./future";
+import { getSiteContent } from "../../lib/content";
 
-export default function AboutUsPage() {
+// Saving in the admin panel refreshes the page at once; this is the fallback.
+export const revalidate = 300;
+
+export default async function AboutUsPage() {
+    const { pages, lists, settings } = await getSiteContent();
+    // A section that is switched off in the admin panel is missing here.
+    const { hero, story, journey, mission, values, team, future } = pages.about;
+
     return (
         <>
             <Navbar alwaysVisible />
             <main>
-                <AboutHero />
-                <StorySection />
-                <JourneySection />
-                <OurMissionSection />
-                <HowWeWorkSection />
-                <FoundersSection />
-                <FutureSection />
+                {hero ? <AboutHero content={hero} /> : <div className="h-[84px]" />}
+                {story && <StorySection content={story} />}
+                {journey?.items.length > 0 && <JourneySection content={journey} />}
+                {mission && <OurMissionSection content={mission} />}
+                {values && <HowWeWorkSection content={values} />}
+                {team && <FoundersSection content={team} team={lists.team} />}
+                {future && <FutureSection content={future} />}
             </main>
-            <Footer />
+            <Footer settings={settings} />
         </>
     );
 }

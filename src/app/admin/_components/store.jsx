@@ -1,18 +1,21 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { INITIAL_CONTENT, SAMPLE_ENQUIRIES } from "../_lib/content";
+import { saveSite, setStatus } from "../actions";
 
 const ContentContext = createContext(null);
 
+const offline = () => ({ error: "Not saved. Check your internet connection and try again." });
+
 export const useContent = () => useContext(ContentContext);
 
-// Holds every edit in memory, so drafts survive moving between admin screens.
-// When a backend exists, load the initial state from it and persist in save().
-export function ContentProvider({ children }) {
-    const [saved, setSaved] = useState(INITIAL_CONTENT);
-    const [draft, setDraft] = useState(INITIAL_CONTENT);
-    const [enquiries, setEnquiries] = useState(SAMPLE_ENQUIRIES);
+// Holds unsaved edits, so drafts survive moving between admin screens. Nothing
+// reaches the website until save() succeeds.
+export function ContentProvider({ content, savedEnquiries, children }) {
+    const [saved, setSaved] = useState(content);
+    const [draft, setDraft] = useState(content);
+    const [enquiries, setEnquiries] = useState(savedEnquiries);
+    const [saving, setSaving] = useState(false);
     const [toast, setToast] = useState(null);
 
     useEffect(() => {
@@ -47,9 +50,15 @@ export function ContentProvider({ children }) {
             };
         });
 
+    const markEnquiry = (id, status) =>
+        setEnquiries((current) =>
+            current.map((item) => (item.id === id ? { ...item, status } : item))
+        );
+
     const value = {
         draft,
         dirty,
+        saving,
         enquiries,
         toast,
         setToast,
@@ -69,13 +78,21 @@ export function ContentProvider({ children }) {
                 ...current,
                 settings: { ...current.settings, [key]: next },
             })),
-        setEnquiryStatus: (id, status) =>
-            setEnquiries((current) =>
-                current.map((item) => (item.id === id ? { ...item, status } : item))
-            ),
-        save: () => {
-            setSaved(draft);
-            setToast({ message: "Saved in this preview. The website has not changed." });
+        setEnquiryStatus: async (id, status) => {
+            const before = enquiries.find((item) => item.id === id).status;
+            markEnquiry(id, status);
+            const { error } = await setStatus(id, status).catch(offline);
+            if (error) {
+                markEnquiry(id, before);
+                setToast({ message: error });
+            }
+        },
+        save: async () => {
+            setSaving(true);
+            const { error } = await saveSite(draft).catch(offline);
+            setSaving(false);
+            if (!error) setSaved(draft);
+            setToast({ message: error ?? "Saved. The website is updated." });
         },
         discard: () => {
             const previous = draft;

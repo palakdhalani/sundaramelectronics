@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { phoneHref } from "../../lib/text";
 
 const LINK_GROUPS = [
   {
@@ -22,7 +23,7 @@ const LINK_GROUPS = [
   },
 ];
 
-export default function Footer() {
+export default function Footer({ settings }) {
   return (
     <footer
       id="contact"
@@ -48,8 +49,7 @@ export default function Footer() {
               />
             </Link>
             <p className="mt-5 max-w-[280px] text-[15px] leading-relaxed text-white/80">
-              Local expertise, lasting partnerships. Delivering assurance you can
-              rely on.
+              {settings.tagline}
             </p>
           </div>
 
@@ -75,81 +75,100 @@ export default function Footer() {
             <h3 className="text-base font-semibold">Contact Us</h3>
             <div className="mt-5 space-y-3.5 text-[15px] text-white/80">
               <a
-                href="mailto:sales@sundaramelectricals.com"
+                href={`mailto:${settings.email}`}
                 className="flex items-start gap-2.5 transition-colors hover:text-white"
               >
                 <svg className="mt-0.5 h-4 w-4 shrink-0 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                   <rect width="20" height="16" x="2" y="4" rx="2" />
                   <path strokeLinecap="round" strokeLinejoin="round" d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
-                <span>sales@sundaramelectricals.com</span>
+                <span>{settings.email}</span>
               </a>
               <a
-                href="tel:+919825229303"
+                href={phoneHref(settings.phone1)}
                 className="flex items-start gap-2.5 transition-colors hover:text-white"
               >
                 <svg className="mt-0.5 h-4 w-4 shrink-0 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
                 <span>
-                  +91 98252 29303
-                  <span className="block text-white/65">Mr Dhirendra G Sanklecha</span>
+                  {settings.phone1}
+                  <span className="block text-white/65">{settings.phone1Name}</span>
                 </span>
               </a>
-              <a
-                href="tel:+919979447944"
-                className="flex items-start gap-2.5 transition-colors hover:text-white"
-              >
-                <svg className="mt-0.5 h-4 w-4 shrink-0 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
-                <span>
-                  +91 99794 47944
-                  <span className="block text-white/65">Mr Hardik K Sanklecha</span>
-                </span>
-              </a>
+              {settings.phone2 && (
+                <a
+                  href={phoneHref(settings.phone2)}
+                  className="flex items-start gap-2.5 transition-colors hover:text-white"
+                >
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                  <span>
+                    {settings.phone2}
+                    <span className="block text-white/65">{settings.phone2Name}</span>
+                  </span>
+                </a>
+              )}
             </div>
             <div className="mt-5 flex items-center gap-4 text-white/80">
-              <a
-                href="https://www.linkedin.com/company/sundaram-electricals/?viewAsMember=true"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                className="transition-colors hover:text-white"
-              >
-                <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                </svg>
-              </a>
-              <a
-                href="https://www.instagram.com/sundaramelectrical/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="transition-colors hover:text-white"
-              >
-                <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
-                </svg>
-              </a>
+              {settings.linkedin && (
+                <a
+                  href={settings.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  className="transition-colors hover:text-white"
+                >
+                  <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                  </svg>
+                </a>
+              )}
+              {settings.instagram && (
+                <a
+                  href={settings.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="transition-colors hover:text-white"
+                >
+                  <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
+                  </svg>
+                </a>
+              )}
+              {settings.maps && (
+                <a
+                  href={settings.maps}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Google Maps"
+                  className="transition-colors hover:text-white"
+                >
+                  <svg className="h-6 w-6 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
+                  </svg>
+                </a>
+              )}
             </div>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col justify-between gap-3 border-t border-white/15 py-7 text-[13px] tracking-wide text-white/75 lg:flex-row">
           <div className="space-y-1.5">
-            <p>© 2026 Sundaram Electronics. All rights reserved.</p>
+            <p>{settings.copyright}</p>
             <p>
               Designed and developed by{" "}
               <span className="font-semibold text-white">CodeClovers</span>
             </p>
           </div>
           <p className="flex flex-col gap-1 sm:flex-row sm:gap-0">
-            <span>MSME: UDYAM-GJ-13-0003458</span>
+            <span>MSME: {settings.msme}</span>
             <span aria-hidden="true" className="hidden px-2 sm:inline">
               ·
             </span>
-            <span>GST: 24CFSPS0285L1ZR</span>
+            <span>GST: {settings.gst}</span>
           </p>
         </div>
       </div>

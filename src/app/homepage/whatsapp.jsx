@@ -1,7 +1,7 @@
-export default function WhatsAppButton() {
+export default function WhatsAppButton({ number }) {
   return (
     <a
-      href="https://wa.me/919081012200"
+      href={`https://wa.me/${number.replace(/\D/g, "")}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat on WhatsApp"

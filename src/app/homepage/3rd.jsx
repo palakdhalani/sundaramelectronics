@@ -3,58 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 
-const PRODUCTS = [
-  {
-    id: "control-panels",
-    title: "Control Panels",
-    image: "/controlpanel-image.webp",
-    logo: "/controlpanel-logo.webp",
-  },
-  {
-    id: "digital-multimeters",
-    title: "Digital Multimeters",
-    image: "/digitalmultimeter-image.webp",
-    logo: "/digitalmultimeter-logo.webp",
-  },
-  {
-    id: "industrial-fans",
-    title: "Industrial Fans",
-    image: "/industrialfan-image.webp",
-    logo: "/industrialfan-logo.webp",
-  },
-  {
-    id: "lighting",
-    title: "Lighting",
-    image: "/lighting-image.png",
-    logo: "/lighting-logo.webp",
-  },
-  {
-    id: "mcb-switchgear",
-    title: "MCB & Switchgear",
-    image: "/mcb-image.webp",
-    logo: "/mcb-logo.webp",
-  },
-  {
-    id: "racold-bajaj",
-    title: "Racold & Bajaj",
-    image: "/racoldbajaj-image.webp",
-    logo: "/racoldbajaj-logo.webp",
-  },
-  {
-    id: "werma-autonics",
-    title: "Werma & Autonics",
-    image: "/wermaAutonics-image.png",
-    logo: "/wermaAutonics-logo.png",
-  },
-  {
-    id: "wires-cables",
-    title: "Wires & Cables",
-    image: "/wirecables-image.webp",
-    logo: "/wirecables-logo.webp",
-  },
-];
-
-export default function ThirdSection() {
+export default function ThirdSection({ content, products }) {
   const [activeIndex, setActiveIndex] = useState(null);
 
   return (
@@ -66,7 +15,7 @@ export default function ThirdSection() {
       <div className="mx-auto container px-6 sm:px-10 md:px-12">
         {/* Small Uppercase Section Heading */}
         <p className="mb-6 text-xs font-semibold uppercase tracking-[0.22em] text-[#6B7280] sm:text-sm">
-          OUR PRODUCTS
+          {content.eyebrow}
         </p>
 
         {/* Horizontal Expanding Image Accordion (Desktop/Tablet) + Vertical Tap Accordion (Mobile) */}
@@ -74,7 +23,7 @@ export default function ThirdSection() {
           onMouseLeave={() => setActiveIndex(null)}
           className="flex w-full flex-col sm:h-[440px] sm:flex-row sm:overflow-hidden lg:h-[480px]"
         >
-          {PRODUCTS.map((product, idx) => {
+          {products.map((product, idx) => {
             const isActive = activeIndex === idx;
 
             return (
@@ -90,13 +39,15 @@ export default function ThirdSection() {
                   }`}
               >
                 {/* Background Product Image */}
-                <Image
-                  src={product.image}
-                  alt={product.title}
-                  fill
-                  sizes="(max-width: 768px) 50vw, 35vw"
-                  className="object-cover object-center"
-                />
+                {product.image && (
+                  <Image
+                    src={product.image}
+                    alt={product.title}
+                    fill
+                    sizes="(max-width: 768px) 50vw, 35vw"
+                    className="object-cover object-center"
+                  />
+                )}
 
                 {/* Subtle Dark Overlay (transitions smoothly on active) */}
                 <div
@@ -113,13 +64,15 @@ export default function ThirdSection() {
                   }`}
                 >
                   <div className="relative h-20 w-20 shrink-0 sm:h-24 sm:w-24">
-                    <Image
-                      src={product.logo}
-                      alt=""
-                      fill
-                      sizes="96px"
-                      className="object-contain mix-blend-screen"
-                    />
+                    {product.logo && (
+                      <Image
+                        src={product.logo}
+                        alt=""
+                        fill
+                        sizes="96px"
+                        className="object-contain mix-blend-screen"
+                      />
+                    )}
                   </div>
 
                   {isActive && (

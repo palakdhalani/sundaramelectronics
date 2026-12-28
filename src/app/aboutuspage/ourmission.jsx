@@ -6,13 +6,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Text wrapped in [brackets] is a key phrase; the highlight visits them in turn.
-const MISSION =
-    "To provide high-quality electrical products and [one-stop solutions] that ensure customer satisfaction by continuously improving our product range, [enhancing after sales], and [simplifying the procurement] process, while ensuring [competitive pricing], [timely delivery], and reliable support.";
-
-// Splitting on a captured group puts the key phrases at the odd indexes.
-const MISSION_PARTS = MISSION.split(/\[(.+?)\]/);
-const PHRASE_COUNT = Math.floor(MISSION_PARTS.length / 2);
 const HIGHLIGHT_MS = 1100;
 
 const CARD =
@@ -20,19 +13,24 @@ const CARD =
 const LABEL =
     "text-sm font-bold tracking-[0.14em] text-[#7B2D25] uppercase sm:text-base";
 
-export default function OurMissionSection() {
+export default function OurMissionSection({ content }) {
+    // Text in [brackets] is a key phrase; the highlight visits them in turn.
+    // Splitting on a captured group puts those phrases at the odd indexes.
+    const missionParts = content.mission.split(/\[(.+?)\]/);
+    const phraseCount = Math.floor(missionParts.length / 2);
     const sectionRef = useRef(null);
     const [active, setActive] = useState(-1);
 
     useEffect(() => {
+        if (phraseCount === 0) return;
         if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
         const timer = setInterval(
-            () => setActive((current) => (current + 1) % PHRASE_COUNT),
+            () => setActive((current) => (current + 1) % phraseCount),
             HIGHLIGHT_MS
         );
         return () => clearInterval(timer);
-    }, []);
+    }, [phraseCount]);
 
     useLayoutEffect(() => {
         const mm = gsap.matchMedia();
@@ -83,9 +81,9 @@ export default function OurMissionSection() {
                     <div className={`${CARD} flex h-full flex-col`}>
                         <h2 className={LABEL}>Our Commitment</h2>
                         <p className="my-auto pt-6 text-2xl lg:pt-0 lg:pb-4 leading-[1.35] font-bold tracking-tight sm:text-[28px]">
-                            Local Expertise, Lasting Partnerships{" "}
+                            {content.commitment}{" "}
                             <span className="block text-[#A8382C]">
-                                Delivering Assurance You Can Rely On
+                                {content.commitment2}
                             </span>
                         </p>
                     </div>
@@ -101,12 +99,12 @@ export default function OurMissionSection() {
                         </span>
                         <h2 className={LABEL}>Our Mission</h2>
                         <p className="mt-6 text-left text-base leading-[1.85] text-[#1C1C1C]/80 sm:text-justify sm:text-[17px]">
-                            {MISSION_PARTS.map((part, index) =>
+                            {missionParts.map((part, index) =>
                                 index % 2 === 0 ? (
                                     part
                                 ) : (
                                     <strong
-                                        key={part}
+                                        key={index}
                                         data-phrase
                                         className={`rounded-[5px] -mx-0.5 box-decoration-clone px-0.5 py-0.5 font-bold transition-colors duration-300 ${
                                             (index - 1) / 2 === active

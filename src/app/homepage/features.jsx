@@ -2,48 +2,22 @@
 
 import Image from "next/image";
 
-const SEGMENTS = [
-  {
-    title: "Industrial",
-    description:
-      "Supporting the businesses that power India’s manufacturing economy through dependable procurement, technical expertise and supply chain capabilities.",
-    image: "/hero-electronics.jpg",
-    href: "#contact",
-    icon: (
-      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
-      </svg>
-    ),
-  },
-  {
-    title: "Commercial Infrastructure",
-    description:
-      "Enabling infrastructure, electrical and energy projects through integrated procurement solutions for every stage of project execution.",
-    image: "/hero.jpeg",
-    href: "#contact",
-    icon: (
-      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="4" y="2" width="16" height="20" rx="1" />
-        <path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" />
-      </svg>
-    ),
-  },
-  {
-    title: "Residential Infrastructure",
-    description:
-      "Supporting India’s residential solar ecosystem through simplified procurement, reliable availability and fulfilment built for speed and scalability.",
-    image: "/bldc_20250423172735133.jpeg",
-    href: "#contact",
-    icon: (
-      <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-        <polyline points="9 22 9 12 15 12 15 22" />
-      </svg>
-    ),
-  },
+// Used in turn, in the order of the segments
+const ICONS = [
+  <svg key="0" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+  </svg>,
+  <svg key="1" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <rect x="4" y="2" width="16" height="20" rx="1" />
+    <path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" />
+  </svg>,
+  <svg key="2" className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    <polyline points="9 22 9 12 15 12 15 22" />
+  </svg>,
 ];
 
-export default function Features() {
+export default function Features({ content }) {
   return (
     <section
       id="business-segments"
@@ -54,27 +28,29 @@ export default function Features() {
         {/* Section Header */}
         <div className="mb-10">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7B2D25]">
-            BUSINESS SEGMENTS
+            {content.eyebrow}
           </p>
           <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#1C1C1C] sm:text-5xl">
-            Three segments. One integrated supply engine.
+            {content.heading}
           </h2>
         </div>
 
         {/* 3-Column Image Cards with Bottom-Up Hover Reveal */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {SEGMENTS.map((segment) => (
+          {content.items.map((segment, index) => (
             <div
-              key={segment.title}
+              key={segment.id}
               className="group relative h-[500px] overflow-hidden bg-[#1C1C1C] shadow-lg sm:h-[560px]"
             >
-              <Image
-                src={segment.image}
-                alt={segment.title}
-                fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              {segment.image && (
+                <Image
+                  src={segment.image}
+                  alt={segment.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              )}
 
               {/* Gradient Overlay (deepens on hover with #7B2D25 theme) */}
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/15 transition-colors duration-500 group-hover:from-[#4A1914]/95 group-hover:via-[#7B2D25]/65 group-hover:to-black/30" />
@@ -82,7 +58,7 @@ export default function Features() {
               {/* Bottom Content: Icon + Title + Hover-Revealed Description & CTA */}
               <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-7">
                 <div className="mb-3 flex h-11 w-11 items-center justify-center border border-white/25 bg-white/15 text-white backdrop-blur-md">
-                  {segment.icon}
+                  {ICONS[index % ICONS.length]}
                 </div>
 
                 <h3 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
@@ -93,10 +69,10 @@ export default function Features() {
                 <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:grid-rows-[1fr] group-hover:opacity-100">
                   <div className="overflow-hidden">
                     <p className="mt-3 text-sm leading-relaxed text-white/90">
-                      {segment.description}
+                      {segment.body}
                     </p>
                     <a
-                      href={segment.href}
+                      href="#contact"
                       className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-[#F3B0A8] transition-colors hover:text-white"
                     >
                       <span>Explore segment</span>

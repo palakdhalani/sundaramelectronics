@@ -63,7 +63,7 @@ export default function Overview() {
                         </Link>
                     </div>
                     <ul className="divide-y divide-[#D9DEE1]">
-                        {enquiries.map(({ id, name, message, status }) => (
+                        {enquiries.slice(0, 5).map(({ id, name, message, status }) => (
                             <li key={id} className="flex items-start gap-4 py-3.5">
                                 <div className="min-w-0 flex-1">
                                     <p className="font-medium">{name}</p>
@@ -72,6 +72,11 @@ export default function Overview() {
                                 <span className="text-sm text-[#4C575E]">{status}</span>
                             </li>
                         ))}
+                        {enquiries.length === 0 && (
+                            <li className="py-3.5 text-[15px] text-[#4C575E]">
+                                No enquiries yet.
+                            </li>
+                        )}
                     </ul>
                 </section>
 

@@ -2,17 +2,12 @@
 
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
+import { lines } from "../../lib/text";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PARAGRAPHS = [
-    "As technology advances and customer needs evolve, Sundaram Electricals continues to invest in ready stock of high-quality electrical products, stronger supply networks, and technical expertise to make procurement simpler, faster, and more reliable.",
-    "We are expanding into new product categories and strengthening our sourcing capabilities to supply electrical products from international brands that meet our customers’ specific requirements.",
-    "With a continued focus on innovation, trusted partnerships, and continuous improvement, we are committed to powering businesses today and supporting their growth tomorrow.",
-];
-
-export default function FutureSection() {
+export default function FutureSection({ content }) {
     const sectionRef = useRef(null);
 
     useLayoutEffect(() => {
@@ -51,18 +46,18 @@ export default function FutureSection() {
                     data-future
                     className="text-xs font-bold tracking-[0.14em] text-[#7B2D25] uppercase sm:text-sm"
                 >
-                    The Future
+                    {content.eyebrow}
                 </p>
                 <h2
                     id="future-title"
                     data-future
                     className="mt-4 text-3xl leading-[1.2] font-bold tracking-tight sm:text-4xl lg:text-[44px]"
                 >
-                    Building for Tomorrow
+                    {content.heading}
                 </h2>
 
                 <div className="mt-6 max-w-[880px] space-y-5 lg:mt-8">
-                    {PARAGRAPHS.map((text) => (
+                    {lines(content.body).map((text) => (
                         <p
                             key={text}
                             data-future

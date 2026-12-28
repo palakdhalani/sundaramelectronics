@@ -2,55 +2,33 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { sentences } from "../../lib/text";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MILESTONES = [
-    {
-        id: "vision",
-        label: "Vision",
-        title: "Smarter & Faster Procurement",
-        desc: "As industries grow and technology advances, the need for smarter, faster, and more reliable procurement solutions continues to evolve. At Sundaram Electricals, we are committed to staying ahead of these changes and creating greater value for our customers.",
-        Art: GrowthArt,
-    },
-    {
-        id: "infrastructure",
-        label: "Infrastructure",
-        title: "Ready Stock & Digital Capabilities",
-        desc: "Our vision for the future is driven by continuous investment in ready stock availability of quality products, advanced digital capabilities, stronger supply and delivery infrastructure, enhanced technical expertise, and an expanding market presence.",
-        Art: WarehouseArt,
-    },
-    {
-        id: "efficiency",
-        label: "Efficiency",
-        title: "Right Place, Right Time",
-        desc: "We aim to make procurement simpler, faster, and more cost-effective by ensuring the right products are available at the best rates, at the right place, and at the right time.",
-        Art: OnTimeArt,
-    },
-    {
-        id: "excellence",
-        label: "Excellence",
-        title: "Innovation & Lasting Partnerships",
-        desc: "As we look ahead, our focus remains on embracing innovation, building lasting partnerships, expanding our reach, and setting higher standards in customer service and supply excellence.",
-        Art: AwardArt,
-    },
-];
+// Used in turn, in the order of the stops
+const ART = [GrowthArt, WarehouseArt, OnTimeArt, AwardArt];
 
-const LAST = MILESTONES.length - 1;
 // Timeline beats, in timeline seconds: the truck drives in from off-screen,
-// visits every milestone (one second apart), pauses, then drives off-screen.
+// visits every stop (one second apart), pauses, then drives off-screen.
 const ENTER = 0.7;
 const PAUSE = 0.2;
 const EXIT = 0.9;
-const TOTAL = ENTER + LAST + PAUSE + EXIT;
 
-export default function JourneySection() {
+export default function JourneySection({ content }) {
+    const stops = content.items;
+    const last = stops.length - 1;
+    const total = ENTER + last + PAUSE + EXIT;
+    // Each stop owns an equal share of the road and sits in its middle.
+    const share = 100 / stops.length;
+    const middle = share / 2;
+    const [firstLine, ...otherLines] = sentences(content.heading);
     const [active, setActive] = useState(0);
     const sectionRef = useRef(null);
 
     // The tall section scrolls while its inner screen stays sticky; that scroll
-    // drives the panels sideways and the truck along the road. Milestone N is
+    // drives the panels sideways and the truck along the road. Stop N is
     // centred at time ENTER + N.
     useLayoutEffect(() => {
         const mm = gsap.matchMedia();
@@ -67,24 +45,24 @@ export default function JourneySection() {
                         scrub: 0.5,
                     },
                     onUpdate: () => setActive(
-                            gsap.utils.clamp(0, LAST, Math.round(tl.time() - ENTER))
+                            gsap.utils.clamp(0, last, Math.round(tl.time() - ENTER))
                         ),
                 });
 
                 const wheels = { transformOrigin: "50% 50%" };
 
                 // The trail's end always sits under the truck's centre
-                // (truck xPercent / 100 + 0.125), even off-screen.
+                // ((truck xPercent + middle) / 100), even off-screen.
                 tl.fromTo(
                     "[data-truck]",
-                    { xPercent: -30 },
+                    { xPercent: -17.5 - middle },
                     { xPercent: 0, duration: ENTER, ease: "power1.out" },
                     0
                 )
                     .fromTo(
                         "[data-trail]",
                         { scaleX: -0.175 },
-                        { scaleX: 0.125, duration: ENTER, ease: "power1.out" },
+                        { scaleX: middle / 100, duration: ENTER, ease: "power1.out" },
                         0
                     )
                     .fromTo(
@@ -94,22 +72,22 @@ export default function JourneySection() {
                         0
                     );
 
-                for (let i = 0; i < LAST; i++) {
+                for (let i = 0; i < last; i++) {
                     const next = i + 1;
                     const at = ENTER + i;
                     tl.to("[data-track]", { xPercent: -100 * next }, at)
-                        .to("[data-truck]", { xPercent: 25 * next }, at)
-                        .to("[data-trail]", { scaleX: 0.125 + 0.25 * next }, at)
+                        .to("[data-truck]", { xPercent: share * next }, at)
+                        .to("[data-trail]", { scaleX: (middle + share * next) / 100 }, at)
                         .to("[data-wheel]", { rotation: 720 * next, ...wheels }, at);
                 }
 
                 const leave = { duration: EXIT, ease: "power1.in" };
-                const exitAt = ENTER + LAST + PAUSE;
-                tl.to("[data-truck]", { xPercent: 110, ...leave }, exitAt)
+                const exitAt = ENTER + last + PAUSE;
+                tl.to("[data-truck]", { xPercent: 122.5 - middle, ...leave }, exitAt)
                     .to("[data-trail]", { scaleX: 1.225, ...leave }, exitAt)
                     .to(
                         "[data-wheel]",
-                        { rotation: 720 * (LAST + 1), ...wheels, ...leave },
+                        { rotation: 720 * (last + 1), ...wheels, ...leave },
                         exitAt
                     );
 
@@ -125,32 +103,33 @@ export default function JourneySection() {
         );
 
         return () => mm.revert();
-    }, []);
+    }, [last, share, middle]);
 
     const goTo = (index) => {
         const section = sectionRef.current;
         const top = section.getBoundingClientRect().top + window.scrollY;
         const range = section.offsetHeight - window.innerHeight;
-        window.scrollTo({ top: top + (range * (ENTER + index)) / TOTAL });
+        window.scrollTo({ top: top + (range * (ENTER + index)) / total });
     };
 
     return (
         <section
             ref={sectionRef}
             aria-labelledby="journey-title"
-            className="relative h-[580svh] w-full bg-white text-[#1C1C1C] motion-reduce:h-auto"
+            style={{ "--height": `${100 + total * 100}svh` }}
+            className="relative h-(--height) w-full bg-white text-[#1C1C1C] motion-reduce:h-auto"
         >
             <div className="sticky top-0 flex h-svh flex-col overflow-hidden pt-[84px] motion-reduce:static motion-reduce:h-auto">
                 <div className="px-5 pt-6 sm:px-12 lg:px-[8vw] lg:pt-10">
                     <p className="mb-2 text-[11px] font-bold tracking-[0.2em] text-[#7B2D25] uppercase sm:text-xs">
-                        The future of Sundaram Electricals
+                        {content.eyebrow}
                     </p>
                     <h2
                         id="journey-title"
                         className="text-2xl leading-[1.15] font-bold tracking-tight sm:text-3xl lg:text-4xl"
                     >
-                        Building Today.{" "}
-                        <span className="text-[#7B2D25]">Ready for Tomorrow.</span>
+                        {firstLine}{" "}
+                        <span className="text-[#7B2D25]">{otherLines.join(" ")}</span>
                     </h2>
                     <span
                         aria-hidden="true"
@@ -168,7 +147,9 @@ export default function JourneySection() {
                         aria-hidden="true"
                         className="pointer-events-none relative z-10 w-full"
                     >
-                        <Truck className="ml-[12.5%] w-[88px] -translate-x-1/2 sm:w-[130px] lg:w-[170px]" />
+                        <div style={{ marginLeft: `${middle}%` }}>
+                            <Truck className="w-[88px] -translate-x-1/2 sm:w-[130px] lg:w-[170px]" />
+                        </div>
                     </div>
 
                     <div aria-hidden="true" className="relative h-1.5 bg-[#1C1C1C]/10">
@@ -178,8 +159,11 @@ export default function JourneySection() {
                         />
                     </div>
 
-                    <ol className="grid grid-cols-4">
-                        {MILESTONES.map(({ id, label }, index) => {
+                    <ol
+                        className="grid"
+                        style={{ gridTemplateColumns: `repeat(${stops.length}, minmax(0, 1fr))` }}
+                    >
+                        {stops.map(({ id, label }, index) => {
                             const isActive = active === index;
                             return (
                                 <li key={id} className="relative">
@@ -216,7 +200,9 @@ export default function JourneySection() {
                     data-track
                     className="flex min-h-0 flex-1 motion-reduce:flex-col"
                 >
-                    {MILESTONES.map(({ id, label, title, desc, Art }) => (
+                    {stops.map(({ id, label, title, body }, index) => {
+                        const Art = ART[index % ART.length];
+                        return (
                         <article
                             key={id}
                             className="flex w-full shrink-0 items-start px-5 pt-6 sm:px-12 sm:pt-10 lg:items-center lg:px-[8vw] lg:pt-0 lg:pb-8 motion-reduce:py-12"
@@ -241,12 +227,13 @@ export default function JourneySection() {
                                         {title}
                                     </h3>
                                     <p className="mt-4 text-[15px] leading-[1.6] text-[#1C1C1C]/80 sm:text-justify sm:text-[17px] sm:leading-[1.75]">
-                                        {desc}
+                                        {body}
                                     </p>
                                 </div>
                             </div>
                         </article>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
         </section>

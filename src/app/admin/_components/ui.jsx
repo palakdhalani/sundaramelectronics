@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useState } from "react";
 import Image from "next/image";
 
 export const FOCUS =
@@ -108,37 +108,7 @@ export function Field({ field, value, onChange }) {
     }
 
     if (field.type === "image") {
-        return (
-            <div>
-                <p className="text-sm font-semibold">{field.label}</p>
-                <div className="mt-2 flex items-center gap-4">
-                    <Thumb src={value} className="h-24 w-32" />
-                    <div className="flex flex-wrap gap-2">
-                        <label
-                            className="inline-flex min-h-10 cursor-pointer items-center rounded-md border border-[#C3CACE] bg-white px-4 text-sm font-semibold hover:border-[#8A949A] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#7B2D25]"
-                        >
-                            {value ? "Replace image" : "Choose image"}
-                            <input
-                                type="file"
-                                accept="image/*"
-                                aria-label={`${field.label}: choose a file`}
-                                className="sr-only"
-                                onChange={(event) => {
-                                    const file = event.target.files?.[0];
-                                    if (file) onChange(URL.createObjectURL(file));
-                                    event.target.value = "";
-                                }}
-                            />
-                        </label>
-                        {value && (
-                            <Button look="quiet" onClick={() => onChange("")}>
-                                Remove
-                            </Button>
-                        )}
-                    </div>
-                </div>
-            </div>
-        );
+        return <ImageField field={field} value={value} onChange={onChange} />;
     }
 
     const shared = {
@@ -160,6 +130,14 @@ export function Field({ field, value, onChange }) {
                     rows={field.rows ?? 4}
                     className={`mt-2 block resize-y leading-relaxed ${INPUT}`}
                 />
+            ) : field.type === "select" ? (
+                <select {...shared} className={`mt-2 block ${INPUT}`}>
+                    {field.options.map((option) => (
+                        <option key={option.value} value={option.value}>
+                            {option.label}
+                        </option>
+                    ))}
+                </select>
             ) : (
                 <input
                     {...shared}
@@ -172,6 +150,67 @@ export function Field({ field, value, onChange }) {
                     {field.hint}
                 </p>
             )}
+        </div>
+    );
+}
+
+function ImageField({ field, value, onChange }) {
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
+
+    const upload = async (file) => {
+        setBusy(true);
+        setError("");
+        try {
+            const response = await fetch("/api/images", { method: "POST", body: file });
+            const result = await response.json();
+            if (response.ok) onChange(result.url);
+            else setError(result.error);
+        } catch {
+            setError("The image was not uploaded. Check your internet connection.");
+        }
+        setBusy(false);
+    };
+
+    return (
+        <div>
+            <p className="text-sm font-semibold">{field.label}</p>
+            <div className="mt-2 flex items-center gap-4">
+                <Thumb src={value} className="h-24 w-32" />
+                <div className="flex flex-wrap gap-2">
+                    <label
+                        className={`inline-flex min-h-10 items-center rounded-md border border-[#C3CACE] bg-white px-4 text-sm font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#7B2D25] ${
+                            busy ? "opacity-60" : "cursor-pointer hover:border-[#8A949A]"
+                        }`}
+                    >
+                        {busy ? "Uploading…" : value ? "Replace image" : "Choose image"}
+                        <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            aria-label={`${field.label}: choose a file`}
+                            disabled={busy}
+                            className="sr-only"
+                            onChange={(event) => {
+                                const file = event.target.files?.[0];
+                                event.target.value = "";
+                                if (file) upload(file);
+                            }}
+                        />
+                    </label>
+                    {value && !busy && (
+                        <Button look="quiet" onClick={() => onChange("")}>
+                            Remove
+                        </Button>
+                    )}
+                </div>
+            </div>
+            <p role="status" className="mt-1.5 text-[13px] text-[#5F6A71]">
+                {error ? (
+                    <span className="font-semibold text-[#A3271B]">{error}</span>
+                ) : (
+                    "JPG, PNG or WebP, up to 4 MB."
+                )}
+            </p>
         </div>
     );
 }

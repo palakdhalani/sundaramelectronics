@@ -6,35 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Each tile shows the first letter of the value's title.
-const VALUES = [
-    {
-        title: "Quality, Ready Stock & Timely Delivery",
-        body: "We maintain ready stock of a wide range of high-quality electrical products to meet urgent requirements, ensure timely delivery, and minimise delays, helping our customers keep their projects and operations running smoothly.",
-    },
-    {
-        title: "Integrity & Transparency",
-        body: "We believe in honest communication, fair pricing, and ethical business practices that build trust and lasting relationships.",
-    },
-    {
-        title: "Innovation & Continuous Improvement",
-        body: "We continuously expand our product range, improve our after sales, and adopt smarter ways to make electrical procurement simpler and more efficient.",
-    },
-    {
-        title: "Customer First",
-        body: "We understand our customers’ specific requirements and provide reliable, cost-effective electrical solutions that meet their business needs.",
-    },
-    {
-        title: "Responsibility & Commitment",
-        body: "We take ownership of every order, from enquiry to delivery, ensuring clear communication, dependable service, and responsive support.",
-    },
-    {
-        title: "Long-Term Partnerships",
-        body: "We build lasting relationships with our customers through mutual trust, consistent quality, and shared growth.",
-    },
-];
-
-export default function HowWeWorkSection() {
+export default function HowWeWorkSection({ content }) {
     const sectionRef = useRef(null);
 
     useLayoutEffect(() => {
@@ -67,19 +39,20 @@ export default function HowWeWorkSection() {
         >
             <div className="mx-auto max-w-[1100px]">
                 <p className="text-xs font-bold tracking-[0.14em] text-[#7B2D25] uppercase sm:text-sm">
-                    Our Core Values
+                    {content.eyebrow}
                 </p>
                 <h2
                     id="values-title"
                     className="scroll-mt-36 mt-4 text-3xl leading-[1.2] font-bold tracking-tight sm:text-4xl lg:text-[44px]"
                 >
-                    The values that guide the way we work.
+                    {content.heading}
                 </h2>
 
                 <ul className="mt-8 divide-y divide-[#1C1C1C]/10 lg:mt-12">
-                    {VALUES.map(({ title, body }) => (
-                        <li key={title} className="py-7">
+                    {content.items.map(({ id, title, body }) => (
+                        <li key={id} className="py-7">
                             <div data-value className="flex items-start gap-4 sm:gap-8">
+                                {/* The tile shows the first letter of the title */}
                                 <span
                                     aria-hidden="true"
                                     className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#7B2D25]/[0.08] text-2xl font-bold text-[#7B2D25] sm:h-[68px] sm:w-[68px] sm:rounded-2xl sm:text-3xl"

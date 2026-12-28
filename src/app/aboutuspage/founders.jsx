@@ -7,22 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const FOUNDERS = [
-    {
-        name: "Dhirendra G. Sanklecha",
-        role: "Founder",
-        image: "/founder-1.jpg",
-        bio: "Leading Sundaram Electronics with a focus on precision manufacturing, long-term industrial partnerships, and dependable engineering quality.",
-    },
-    {
-        name: "Kamalkishor G Sanklecha",
-        role: "Founder",
-        image: "/founder-2.jpg",
-        bio: "Driving operational excellence, modern production systems, and continuous innovation across BLDC fans, switchgear, and control panels.",
-    },
-];
-
-export default function FoundersSection() {
+export default function FoundersSection({ content, team }) {
     const sectionRef = useRef(null);
 
     useLayoutEffect(() => {
@@ -58,13 +43,13 @@ export default function FoundersSection() {
         >
             <div className="mx-auto max-w-[1320px]">
                 <p className="text-xs font-bold tracking-[0.14em] text-[#7B2D25] uppercase sm:text-sm">
-                    Our Team
+                    {content.eyebrow}
                 </p>
                 <h2
                     id="founders-title"
                     className="scroll-mt-36 mt-4 max-w-3xl text-3xl leading-[1.2] font-bold tracking-tight sm:text-4xl lg:text-[42px]"
                 >
-                    Leading with insight, integrity, and foresight
+                    {content.heading}
                 </h2>
 
                 <div className="mt-10 border-b border-[#1C1C1C]/10">
@@ -74,27 +59,29 @@ export default function FoundersSection() {
                 </div>
 
                 <div data-founder-grid className="mt-8 grid gap-5 lg:grid-cols-2">
-                    {FOUNDERS.map(({ name, role, image, bio }) => (
+                    {team.map(({ id, title: name, role, image, body }) => (
                         <article
-                            key={name}
+                            key={id}
                             data-founder
                             className="flex flex-col items-start gap-5 rounded-2xl bg-white p-6 sm:flex-row sm:items-center sm:p-7"
                         >
                             {/* Portraits are cropped in to the face */}
                             <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full bg-[#F3F0EB]">
-                                <Image
-                                    src={image}
-                                    alt={name}
-                                    fill
-                                    sizes="170px"
-                                    className="origin-[52%_18%] scale-150 object-cover object-top"
-                                />
+                                {image && (
+                                    <Image
+                                        src={image}
+                                        alt={name}
+                                        fill
+                                        sizes="170px"
+                                        className="origin-[52%_18%] scale-150 object-cover object-top"
+                                    />
+                                )}
                             </div>
                             <div>
                                 <h4 className="text-lg font-bold">{name}</h4>
                                 <p className="mt-1 text-[15px] text-[#1C1C1C]/70">{role}</p>
                                 <p className="mt-3 text-sm leading-relaxed text-[#1C1C1C]/75">
-                                    {bio}
+                                    {body}
                                 </p>
                             </div>
                         </article>

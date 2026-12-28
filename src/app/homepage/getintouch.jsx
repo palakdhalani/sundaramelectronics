@@ -1,14 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { startTransition, useActionState } from "react";
+import { sendEnquiry } from "../actions";
 
-export default function GetInTouch() {
-  const [submitted, setSubmitted] = useState(false);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
+export default function GetInTouch({ content, settings }) {
+  const [state, action, pending] = useActionState(sendEnquiry, {});
 
   return (
     <section
@@ -20,14 +16,13 @@ export default function GetInTouch() {
         {/* Top Centered Header */}
         <div className="mx-auto max-w-2xl text-center">
           <span className="inline-block bg-[#7B2D25]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#7B2D25]">
-            GET IN TOUCH
+            {content.eyebrow}
           </span>
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#1C1C1C] sm:text-5xl">
-            Let&apos;s Power Your Next Project
+            {content.heading}
           </h2>
           <p className="mt-4 text-sm leading-relaxed text-[#4B5563] sm:text-base">
-            Our engineers are ready to provide a technical assessment of your
-            requirements. Connect with us to elevate your infrastructure.
+            {content.body}
           </p>
         </div>
 
@@ -56,8 +51,7 @@ export default function GetInTouch() {
                   Our Location
                 </h3>
                 <p className="mt-1 text-sm leading-relaxed text-[#4B5563]">
-                  Plot No: 255, opp. PGVCL office, Sector 1A, Gandhidham,
-                  Gujarat 370201
+                  {settings.address}
                 </p>
               </div>
             </div>
@@ -83,10 +77,10 @@ export default function GetInTouch() {
                   Technical Support
                 </h3>
                 <p className="mt-1 text-sm text-[#4B5563]">
-                  +91 98252 29303 (Mr Dhirendra G Sanklecha)
+                  {settings.phone1} ({settings.phone1Name})
                 </p>
                 <p className="text-sm text-[#4B5563]">
-                  +91 99794 47944 (Mr Hardik K Sanklecha)
+                  {settings.phone2} ({settings.phone2Name})
                 </p>
               </div>
             </div>
@@ -112,7 +106,7 @@ export default function GetInTouch() {
                   Email Inquiry
                 </h3>
                 <p className="mt-1 text-sm text-[#4B5563]">
-                  sales@sundaramelectricals.com
+                  {settings.email}
                 </p>
               </div>
             </div>
@@ -121,34 +115,65 @@ export default function GetInTouch() {
           {/* Right Column: Inquiry Form Card */}
           <div className="lg:col-span-7">
             <div className="border-l-4 border-[#7B2D25] bg-white p-7 shadow-lg sm:p-10">
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form
+                // Submitted by hand so that the text stays in place if sending fails
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const form = event.currentTarget;
+                  startTransition(() => action(new FormData(form)));
+                }}
+                className="space-y-4"
+              >
+                <input type="hidden" name="source" value="home" />
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="hidden"
+                />
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <input
                     type="text"
                     required
+                    name="name"
+                    autoComplete="name"
+                    aria-label="Full Name"
                     placeholder="Full Name"
                     className="w-full border border-[#1C1C1C]/10 bg-[#F8F9FA] px-4 py-3 text-sm text-[#1C1C1C] placeholder-[#9CA3AF] outline-none transition-colors focus:border-[#7B2D25]"
                   />
                   <input
                     type="email"
                     required
+                    name="email"
+                    autoComplete="email"
+                    aria-label="Business Email"
                     placeholder="Business Email"
                     className="w-full border border-[#1C1C1C]/10 bg-[#F8F9FA] px-4 py-3 text-sm text-[#1C1C1C] placeholder-[#9CA3AF] outline-none transition-colors focus:border-[#7B2D25]"
                   />
                   <input
                     type="tel"
                     required
+                    name="phone"
+                    autoComplete="tel"
+                    aria-label="Phone Number"
                     placeholder="Phone Number"
                     className="w-full border border-[#1C1C1C]/10 bg-[#F8F9FA] px-4 py-3 text-sm text-[#1C1C1C] placeholder-[#9CA3AF] outline-none transition-colors focus:border-[#7B2D25]"
                   />
                   <input
                     type="text"
+                    name="company"
+                    autoComplete="organization"
+                    aria-label="Company Name"
                     placeholder="Company Name"
                     className="w-full border border-[#1C1C1C]/10 bg-[#F8F9FA] px-4 py-3 text-sm text-[#1C1C1C] placeholder-[#9CA3AF] outline-none transition-colors focus:border-[#7B2D25]"
                   />
                 </div>
 
                 <select
+                  name="type"
+                  aria-label="Inquiry type"
                   defaultValue=""
                   required
                   className="w-full border border-[#1C1C1C]/10 bg-[#F8F9FA] px-4 py-3 text-sm text-[#1C1C1C] outline-none transition-colors focus:border-[#7B2D25]"
@@ -163,6 +188,8 @@ export default function GetInTouch() {
                 </select>
 
                 <textarea
+                  name="message"
+                  aria-label="Project requirements"
                   rows={4}
                   placeholder="Tell us about your project requirements..."
                   className="w-full border border-[#1C1C1C]/10 bg-[#F8F9FA] px-4 py-3 text-sm text-[#1C1C1C] placeholder-[#9CA3AF] outline-none transition-colors focus:border-[#7B2D25]"
@@ -170,10 +197,14 @@ export default function GetInTouch() {
 
                 <button
                   type="submit"
-                  className="w-full bg-[#7B2D25] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#5E211B]"
+                  disabled={pending || state.sent}
+                  className="w-full bg-[#7B2D25] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#5E211B] disabled:opacity-60"
                 >
-                  {submitted ? "Inquiry Sent ✓" : "Send Inquiry →"}
+                  {pending ? "Sending…" : state.sent ? "Inquiry Sent ✓" : "Send Inquiry →"}
                 </button>
+                <p role="status" className="text-sm font-semibold text-[#A3271B]">
+                  {state.error}
+                </p>
               </form>
             </div>
           </div>

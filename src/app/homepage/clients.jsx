@@ -1,35 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import LogoImage from "./logo-image";
 
-const CLIENT_LOGOS = [
-  { src: "/amnsindia.png", alt: "AM/NS India" },
-  { src: "/ashapura.png", alt: "Ashapura Group", large: true },
-  { src: "/awl.png", alt: "AWL" },
-  { src: "/bfcl.png", alt: "BFCL", large: true },
-  { src: "/bhujpolymers.png", alt: "Bhuj Polymers", large: true },
-  { src: "/bngroup.png", alt: "BN Group" },
-  { src: "/dee.png", alt: "DEE" },
-  { src: "/friendsgroup.png", alt: "Friends Group" },
-  { src: "/gallantt.jpeg", alt: "Gallantt", small: true },
-  { src: "/gokul.png", alt: "Gokul Agro" },
-  { src: "/jaquar.png", alt: "Jaquar" },
-  { src: "/jindalsaw.png", alt: "Jindal Saw", large: true },
-  { src: "/oswal.png", alt: "Oswal" },
-  { src: "/pantanjali.png", alt: "Patanjali" },
-  { src: "/podar.png", alt: "Podar" },
-  { src: "/ratnamani.png", alt: "Ratnamani", large: true },
-  { src: "/ratnamani finow.png", alt: "Ratnamani Finow", xl: true },
-  { src: "/shreerenuka.png", alt: "Shree Renuka Sugars" },
-  { src: "/shreeyam.png", alt: "Shreeyam" },
-  { src: "/shridutt.png", alt: "Shridutt" },
-  { src: "/ultratech.png", alt: "UltraTech" },
-  { src: "/venus.png", alt: "Venus" },
-  { src: "/welspun.png", alt: "Welspun Group", large: true },
-];
-
-export default function Clients() {
+export default function Clients({ content, clients }) {
+  const logos = clients.filter(({ image }) => image);
   const [paused, setPaused] = useState(false);
 
   return (
@@ -41,18 +16,17 @@ export default function Clients() {
       <div className="mx-auto max-w-4xl px-6 text-center">
         {/* Centered Pill Eyebrow */}
         <span className="inline-block rounded-full bg-[#7B2D25]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#7B2D25]">
-          INDUSTRIAL TRUST
+          {content.eyebrow}
         </span>
 
         {/* Centered Heading */}
         <h2 className="mt-5 text-3xl font-extrabold tracking-tight text-[#1C1C1C] sm:text-5xl">
-          Our Manufacturing Partners
+          {content.heading}
         </h2>
 
         {/* Centered Subtitle */}
         <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-[#4B5563] sm:text-base">
-          Working alongside India&apos;s most trusted brands to power the next
-          generation of industrial manufacturing and infrastructure.
+          {content.body}
         </p>
       </div>
 
@@ -66,27 +40,8 @@ export default function Clients() {
           className="clients-marquee flex w-max items-center gap-14 sm:gap-20"
           style={{ animationPlayState: paused ? "paused" : "running" }}
         >
-          {[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((logo, idx) => (
-            <div
-              key={`${logo.alt}-${idx}`}
-              className="flex shrink-0 items-center justify-center"
-            >
-              <Image
-                src={logo.src}
-                alt={logo.alt}
-                width={320}
-                height={180}
-                className={`w-auto object-contain ${
-                  logo.xl
-                    ? "h-40 sm:h-48"
-                    : logo.large
-                      ? "h-24 sm:h-28"
-                      : logo.small
-                        ? "h-9 sm:h-10"
-                        : "h-14 sm:h-16"
-                }`}
-              />
-            </div>
+          {[...logos, ...logos].map((logo, idx) => (
+            <LogoImage key={idx} logo={logo} />
           ))}
         </div>
       </div>

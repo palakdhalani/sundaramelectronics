@@ -18,8 +18,8 @@ export default function Enquiries() {
     return (
         <>
             <PageTitle title="Enquiries">
-                Messages from the website forms will arrive here. These three are samples,
-                because the forms are not connected yet.
+                Messages from the home page and contact page forms, newest first. Reload to
+                check for new ones.
             </PageTitle>
 
             <div className={`mb-4 flex-wrap gap-2 lg:flex ${chosenId ? "hidden" : "flex"}`}>
@@ -73,7 +73,9 @@ export default function Enquiries() {
                     ))}
                     {shown.length === 0 && (
                         <li className="px-4 py-8 text-[15px] text-[#4C575E]">
-                            No enquiries marked {filter.toLowerCase()}.
+                            {filter === "All"
+                                ? "No enquiries yet. They appear here when someone sends a form."
+                                : `No enquiries marked ${filter.toLowerCase()}.`}
                         </li>
                     )}
                 </ul>
@@ -104,7 +106,9 @@ export default function Enquiries() {
                                 </select>
                             </label>
                         </div>
-                        <p className="mt-5 max-w-[68ch] leading-relaxed">{active.message}</p>
+                        <p className="mt-5 max-w-[68ch] leading-relaxed break-words whitespace-pre-line">
+                            {active.message || "No message was written."}
+                        </p>
                         <dl className="mt-7 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2.5 border-t border-[#D9DEE1] pt-5 text-[15px]">
                             {[
                                 ["Email", active.email],
@@ -112,6 +116,7 @@ export default function Enquiries() {
                                 ["Company", active.company],
                                 ["Looking for", active.type],
                                 ["Sent from", active.source],
+                                ["Received", active.received],
                             ]
                                 .filter(([, value]) => value)
                                 .map(([label, value]) => (

@@ -5,11 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LISTS } from "../_lib/content";
+import { signOut } from "../actions";
 import { useContent } from "./store";
 import { Button, FOCUS, IconButton } from "./ui";
 
 export default function Shell({ children }) {
-    const { draft, dirty, enquiries, toast, setToast, save, discard } = useContent();
+    const { draft, dirty, saving, enquiries, toast, setToast, save, discard } =
+        useContent();
     const [menuOpen, setMenuOpen] = useState(false);
     const pathname = usePathname();
     const newCount = enquiries.filter(({ status }) => status === "New").length;
@@ -105,22 +107,18 @@ export default function Shell({ children }) {
                         </div>
                     ))}
                     <div className="mt-6 border-t border-[#C0C8CC] pt-3">
-                        <Link
-                            href="/admin/login"
-                            className={`flex min-h-10 items-center rounded-md px-3 text-[15px] hover:bg-[#CDD4D8] ${FOCUS}`}
+                        <button
+                            type="button"
+                            onClick={() => signOut()}
+                            className={`flex min-h-10 w-full cursor-pointer items-center rounded-md px-3 text-[15px] hover:bg-[#CDD4D8] ${FOCUS}`}
                         >
                             Sign out
-                        </Link>
+                        </button>
                     </div>
                 </nav>
             </aside>
 
             <div className="flex min-h-svh min-w-0 flex-col">
-                <p className="border-b border-[#E3CF9A] bg-[#FBF1D5] px-5 py-2.5 text-sm text-[#5A4410] lg:px-10">
-                    Design preview. Changes here do not reach the website and are lost when
-                    you reload.
-                </p>
-
                 <main className="w-full max-w-[1180px] flex-1 px-5 py-8 lg:px-10">
                     {children}
                 </main>
@@ -128,9 +126,11 @@ export default function Shell({ children }) {
                 {dirty && (
                     <div className="sticky bottom-0 z-20 flex flex-wrap items-center justify-end gap-3 border-t border-[#C9D0D4] bg-white px-5 py-3 lg:px-10">
                         <p className="mr-auto text-[15px] font-medium">Unsaved changes</p>
-                        <Button onClick={discard}>Discard</Button>
-                        <Button look="primary" onClick={save}>
-                            Save changes
+                        <Button onClick={discard} disabled={saving}>
+                            Discard
+                        </Button>
+                        <Button look="primary" onClick={save} disabled={saving}>
+                            {saving ? "Saving…" : "Save changes"}
                         </Button>
                     </div>
                 )}

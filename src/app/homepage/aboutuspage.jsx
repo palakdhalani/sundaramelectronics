@@ -2,15 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-
-const HIGHLIGHTS = [
-  "Diversified Operations",
-  "Regional Expertise",
-  "Asset-Backed Infrastructure",
-  "Global Market Reach",
-  "Strategic Port Presence",
-  "Consistent Performance",
-];
+import { lines } from "../../lib/text";
 
 const COLLAGE_IMAGES = [
   { src: "/hero-electronics.jpg", alt: "Industrial operations" },
@@ -19,7 +11,8 @@ const COLLAGE_IMAGES = [
   { src: "/hero-electronics.jpg", alt: "Engineering excellence" },
 ];
 
-export default function AboutUsSection() {
+export default function AboutUsSection({ content }) {
+  const target = Number.parseInt(content.years, 10) || 0;
   const [years, setYears] = useState(1);
   const badgeRef = useRef(null);
   const hasAnimatedRef = useRef(false);
@@ -33,7 +26,7 @@ export default function AboutUsSection() {
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if (prefersReducedMotion) {
-      setYears(40);
+      requestAnimationFrame(() => setYears(target));
       return;
     }
 
@@ -42,7 +35,6 @@ export default function AboutUsSection() {
         if (!entry.isIntersecting || hasAnimatedRef.current) return;
         hasAnimatedRef.current = true;
 
-        const target = 40;
         const duration = 1500;
         const start = performance.now();
 
@@ -60,7 +52,7 @@ export default function AboutUsSection() {
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [target]);
 
   return (
     <section
@@ -134,50 +126,48 @@ export default function AboutUsSection() {
           </div>
 
           {/* 40+ Years of Experience Badge with Folded Ribbon */}
-          <div
-            ref={badgeRef}
-            className="absolute -bottom-5 right-[10%] z-30 w-40 sm:w-44"
-          >
-            {/* Folded ribbon triangle on bottom-left */}
+          {target > 0 && (
             <div
-              aria-hidden="true"
-              className="absolute bottom-0 -left-6 h-0 w-0 border-b-[16px] border-b-transparent border-r-[24px] border-r-[#5A1812]"
-            />
-            <div className="bg-[#7B2D25] px-5 py-6 text-center text-white shadow-xl">
-              <p className="text-5xl font-extrabold leading-none tabular-nums sm:text-6xl">
-                {years}
-              </p>
-              <p className="mt-2 text-base font-semibold leading-snug text-white/95 sm:text-lg">
-                + Years of
-                <br />
-                Experience
-              </p>
+              ref={badgeRef}
+              className="absolute -bottom-5 right-[10%] z-30 w-40 sm:w-44"
+            >
+              {/* Folded ribbon triangle on bottom-left */}
+              <div
+                aria-hidden="true"
+                className="absolute bottom-0 -left-6 h-0 w-0 border-b-[16px] border-b-transparent border-r-[24px] border-r-[#5A1812]"
+              />
+              <div className="bg-[#7B2D25] px-5 py-6 text-center text-white shadow-xl">
+                <p className="text-5xl font-extrabold leading-none tabular-nums sm:text-6xl">
+                  {years}
+                </p>
+                <p className="mt-2 text-base font-semibold leading-snug text-white/95 sm:text-lg">
+                  + Years of
+                  <br />
+                  Experience
+                </p>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Right Column: Eyebrow + Heading + Description + Feature Box + CTA */}
         <div className="flex flex-col justify-center lg:col-span-6 lg:min-h-[620px]">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7B2D25]">
-            ABOUT FRIENDS GROUP
+            {content.eyebrow}
           </p>
 
           <h2 className="mt-4 font-serif text-4xl font-semibold leading-[1.15] tracking-tight text-[#1C1C1C] sm:text-5xl">
-            Building Industries. Enabling Economies.
+            {content.heading}
           </h2>
 
           <p className="mt-8 text-sm leading-relaxed text-[#4B5563] sm:text-base sm:leading-7">
-            Founded in 1980 at Kandla Port, Friends Group began its journey
-            with a clear commitment to reliability, ethics, and operational
-            excellence. What started as a port-centric services enterprise has
-            evolved into a diversified business group with a strong industrial
-            foundation.
+            {content.body}
           </p>
 
           {/* Highlighted 2-Column Feature Box */}
           <div className="mt-9 border-l-4 border-[#7B2D25] bg-[#7B2D25]/[0.06] px-6 py-6">
             <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-              {HIGHLIGHTS.map((item) => (
+              {lines(content.highlights).map((item) => (
                 <div
                   key={item}
                   className="flex items-center gap-2.5 text-sm font-medium text-[#1C1C1C]"
@@ -201,7 +191,7 @@ export default function AboutUsSection() {
                 className="pointer-events-none absolute -left-full top-0 h-full w-1/2 -skew-x-[25deg] bg-gradient-to-r from-transparent via-white/30 to-transparent transition-all duration-700 ease-out group-hover:left-[130%]"
               />
               <span className="relative z-10">
-                Discover More About Friends Group
+                {content.button}
               </span>
             </a>
           </div>
