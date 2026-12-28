@@ -22,7 +22,7 @@ export default function Features({ content }) {
     <section
       id="business-segments"
       aria-label="Business Segments"
-      className="w-full bg-white py-14 text-[#1C1C1C] sm:py-20"
+      className="w-full scroll-mt-[84px] bg-white py-14 text-[#1C1C1C] sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-6 sm:px-10 md:px-12">
         {/* Section Header */}
@@ -30,7 +30,7 @@ export default function Features({ content }) {
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7B2D25]">
             {content.eyebrow}
           </p>
-          <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#1C1C1C] sm:text-5xl">
+          <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#1C1C1C] sm:text-[clamp(1.375rem,3.4vw,2.5rem)] sm:leading-tight">
             {content.heading}
           </h2>
         </div>
@@ -40,14 +40,15 @@ export default function Features({ content }) {
           {content.items.map((segment, index) => (
             <div
               key={segment.id}
-              className="group relative h-[500px] overflow-hidden bg-[#1C1C1C] shadow-lg sm:h-[560px]"
+              className="group relative h-[500px] overflow-hidden rounded-[20px] bg-[#1C1C1C] shadow-lg sm:h-[560px]"
             >
               {segment.image && (
                 <Image
                   src={segment.image}
                   alt={segment.title}
                   fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
+                  // Wider than the card: a landscape photo has to fill its height
+                  sizes="(max-width: 768px) 640px, 720px"
                   className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                 />
               )}
@@ -57,7 +58,7 @@ export default function Features({ content }) {
 
               {/* Bottom Content: Icon + Title + Hover-Revealed Description & CTA */}
               <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-7">
-                <div className="mb-3 flex h-11 w-11 items-center justify-center border border-white/25 bg-white/15 text-white backdrop-blur-md">
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-white backdrop-blur-md">
                   {ICONS[index % ICONS.length]}
                 </div>
 

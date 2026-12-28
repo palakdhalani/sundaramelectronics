@@ -119,17 +119,17 @@ const HOME = {
                     {
                         title: "Industrial",
                         body: "Supporting the businesses that power India’s manufacturing economy through dependable procurement, technical expertise and supply chain capabilities.",
-                        image: "/hero-electronics.jpg",
+                        image: "/INDUSTRIAL SUPPLIER SUNDARAM ELECTRICALS.png",
                     },
                     {
                         title: "Commercial Infrastructure",
                         body: "Enabling infrastructure, electrical and energy projects through integrated procurement solutions for every stage of project execution.",
-                        image: "/hero.jpeg",
+                        image: "/COMMERCIAL.png",
                     },
                     {
                         title: "Residential Infrastructure",
                         body: "Supporting India’s residential solar ecosystem through simplified procurement, reliable availability and fulfilment built for speed and scalability.",
-                        image: "",
+                        image: "/RESIDENCE.png",
                     },
                 ]),
             }

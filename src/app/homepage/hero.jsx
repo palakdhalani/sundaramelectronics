@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+
+const BUTTONS = [
+  { label: "Explore Solutions", href: "/#business-segments" },
+  { label: "Product Categories", href: "/product-categories" },
+];
 
 export default function Hero({ content }) {
   const words = content.words.split(",").map((word) => word.trim()).filter(Boolean);
@@ -81,6 +87,18 @@ export default function Hero({ content }) {
         <p className="mt-3 text-[11px] font-medium uppercase leading-relaxed tracking-[0.1em] text-white/90 sm:text-xs">
           {content.note}
         </p>
+
+        <div className="mt-7 flex flex-wrap gap-3.5">
+          {BUTTONS.map(({ label, href }) => (
+            <Link
+              key={href}
+              href={href}
+              className="rounded-full bg-[linear-gradient(90deg,#8F342B,#C24A3C)] px-7 py-3.5 text-sm font-bold text-white shadow-[0_8px_22px_rgba(194,74,60,0.35)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );
