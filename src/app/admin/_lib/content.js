@@ -21,6 +21,21 @@ const section = (id, name, fields, values, extra) => ({
     ...extra,
 });
 
+// What a web address may look like. Anything else is not saved.
+const URL_FORMAT = {
+    pattern: /^https?:\/\//i,
+    message: "Not saved like this. Start the address with https://",
+};
+const LINK_FORMAT = {
+    pattern: /^(\/(?!\/)|#|https?:\/\/|mailto:|tel:)/i,
+    message: "Not saved like this. Start with / for a page on this site, or with https://",
+};
+const url = (key, label, extra) =>
+    text(key, label, { inputType: "url", format: URL_FORMAT, ...extra });
+
+export const isValid = ({ format }, value) =>
+    !format || !value?.trim() || format.pattern.test(value.trim());
+
 const EYEBROW = text("eyebrow", "Small heading");
 const HEADING = text("heading", "Heading");
 const BODY = area("body", "Text");
@@ -43,14 +58,12 @@ const HOME = {
                 }),
                 text("tagline", "Tagline"),
                 text("note", "Small line"),
-                image("image", "Background image"),
             ],
             {
                 heading: "Procurement & Sourcing",
                 words: "Simplified., Optimized., Streamlined.",
                 tagline: "Keeping India's businesses running since 1978",
                 note: "Industrial · Commercial Infrastructure · Residential Infrastructure",
-                image: "/bgimage.jpeg",
             }
         ),
         section(
@@ -136,7 +149,7 @@ const HOME = {
         ),
         section(
             "clients",
-            "Clients",
+            "Our Manufacturing",
             [EYEBROW, HEADING, BODY],
             {
                 eyebrow: "Industrial Trust",
@@ -147,14 +160,14 @@ const HOME = {
         ),
         section(
             "expertise",
-            "Expertise",
+            "Our Expertise",
             [EYEBROW, HEADING, BODY],
             {
                 eyebrow: "Authorised Dealer",
                 heading: "Our Expertise Includes",
                 body: "Ensuring reliability and durability by integrating world-class components from these industry-leading brands.",
             },
-            { managedIn: "clients" }
+            { managedIn: "expertise" }
         ),
         section("enquiry", "Enquiry form", [EYEBROW, HEADING, BODY], {
             eyebrow: "Get in Touch",
@@ -354,6 +367,35 @@ const CONTACT = {
     ],
 };
 
+// Home page sections with a screen of their own, under Home in the admin menu
+export const HOME_SCREENS = [
+    { id: "clients", name: "Our Manufacturing", path: "/#clients" },
+    { id: "expertise", name: "Our Expertise", path: "/#expertise" },
+    { id: "footer", name: "Footer", path: "/#contact" },
+];
+
+// Where a list is edited: on the screen of its section, or on its own screen
+export const listHref = (id) =>
+    HOME_SCREENS.some((screen) => screen.id === id)
+        ? `/admin/pages/home/${id}`
+        : `/admin/lists/${id}`;
+
+const LOGO_FIELDS = [
+    text("title", "Company name", { required: true }),
+    image("image", "Logo"),
+    {
+        key: "size",
+        label: "Size on the website",
+        type: "select",
+        options: [
+            { value: "normal", label: "Normal" },
+            { value: "small", label: "Small" },
+            { value: "large", label: "Large" },
+            { value: "xl", label: "Extra large" },
+        ],
+    },
+];
+
 export const LISTS = {
     products: {
         name: "Products",
@@ -367,27 +409,32 @@ export const LISTS = {
             image("logo", "Brand logo"),
         ],
     },
+    categories: {
+        name: "Product categories",
+        singular: "category",
+        titleKey: "title",
+        imageKey: "image",
+        usedOn: "Shown on the Product Categories page, in this order.",
+        fields: [
+            text("title", "Category name", { required: true }),
+            image("image", "Image"),
+        ],
+    },
     clients: {
-        name: "Client logos",
+        name: "Partner logos",
         singular: "logo",
         titleKey: "title",
         imageKey: "image",
-        usedOn: "Shown in the moving logo strips on the home page, in this order.",
-        fields: [
-            text("title", "Company name", { required: true }),
-            image("image", "Logo"),
-            {
-                key: "size",
-                label: "Size on the website",
-                type: "select",
-                options: [
-                    { value: "normal", label: "Normal" },
-                    { value: "small", label: "Small" },
-                    { value: "large", label: "Large" },
-                    { value: "xl", label: "Extra large" },
-                ],
-            },
-        ],
+        usedOn: "Shown in the moving strip of Our Manufacturing, in this order.",
+        fields: LOGO_FIELDS,
+    },
+    expertise: {
+        name: "Expertise logos",
+        singular: "logo",
+        titleKey: "title",
+        imageKey: "image",
+        usedOn: "Shown in the moving strip of Our Expertise, in this order.",
+        fields: LOGO_FIELDS,
     },
     team: {
         name: "Team",
@@ -405,7 +452,7 @@ export const LISTS = {
     },
 };
 
-const CLIENTS = [
+const LOGOS = [
     ["AM/NS India", "/amnsindia.png"],
     ["Ashapura Group", "/ashapura.png", "large"],
     ["AWL", "/awl.png"],
@@ -431,6 +478,12 @@ const CLIENTS = [
     ["Welspun Group", "/welspun.png", "large"],
 ];
 
+const logos = (prefix) =>
+    withIds(
+        prefix,
+        LOGOS.map(([title, img, size = "normal"]) => ({ title, image: img, size }))
+    );
+
 const PRODUCTS = [
     ["Control Panels", "/controlpanel-image.webp", "/controlpanel-logo.webp"],
     ["Digital Multimeters", "/digitalmultimeter-image.webp", "/digitalmultimeter-logo.webp"],
@@ -442,35 +495,83 @@ const PRODUCTS = [
     ["Wires & Cables", "/wirecables-image.webp", "/wirecables-logo.webp"],
 ];
 
+const footerLinks = (key, label) =>
+    list(key, label, "link", [
+        text("label", "Link text"),
+        text("href", "Opens", {
+            format: LINK_FORMAT,
+            hint: "A page on this site, such as /contactus, or a full https:// address.",
+        }),
+    ]);
+
+// Groups marked "footer" are edited on the Footer screen only. That screen also
+// shows the shared groups, without the fields the footer does not use.
+const CATEGORIES = [
+    ["Cables & Wires", "cable-wire"],
+    ["Professional Lighting", "professional-lighting"],
+    ["FLP Products", "flp-products"],
+    ["LT Switchgear", "lt-switchgear"],
+    ["Industrial Fans", "industrial-fans"],
+    ["LED Drivers", "led-drivers"],
+    ["Switches & Accessories", "switches-accessories"],
+    ["LT Panels", "lt-panels"],
+    ["Earthing", "earthing"],
+    ["Domestic Fans", "domestic-fans"],
+    ["Lugs & Glands", "lugs-glands"],
+    ["Cable Ties", "cable-ties"],
+    ["Cable Trays", "cable-trays"],
+    ["Motors", "motors"],
+    ["Conduit Pipes & Metal RCOM GI", "conduit-pipes"],
+    ["Testing Instruments", "testing-instruments"],
+    ["Architectural Lighting", "architectural-lighting"],
+    ["General Maintenance Electrical Products", "general-maintenance"],
+    ["Safety Projector Lights", "safety-projector-lights"],
+    ["ELV", "elv"],
+    ["Solar", "solar"],
+    ["Industrial Smart Glasses", "smart-glasses"],
+    ["Complete IT Products & Technology Solutions", "it-products"],
+];
+
 export const SETTINGS_GROUPS = [
     {
         title: "Contact details",
         fields: [
             text("email", "Email", { inputType: "email" }),
-            text("whatsapp", "WhatsApp number", { inputType: "tel" }),
+            text("whatsapp", "WhatsApp number", { inputType: "tel", notInFooter: true }),
             text("phone1", "First phone number", { inputType: "tel" }),
             text("phone1Name", "Name for first number"),
             text("phone2", "Second phone number", { inputType: "tel" }),
             text("phone2Name", "Name for second number"),
-            area("address", "Office address", { wide: true }),
+            area("address", "Office address", { wide: true, notInFooter: true }),
         ],
     },
     {
         title: "Social links",
         fields: [
-            text("linkedin", "LinkedIn", { inputType: "url", wide: true }),
-            text("instagram", "Instagram", { inputType: "url", wide: true }),
-            text("maps", "Google Maps", { inputType: "url", wide: true }),
+            url("linkedin", "LinkedIn", { wide: true }),
+            url("instagram", "Instagram", { wide: true }),
+            url("maps", "Google Maps", { wide: true }),
         ],
     },
     {
-        title: "Footer",
+        title: "Footer text",
+        footer: true,
         fields: [
             area("tagline", "Tagline", { wide: true }),
             text("copyright", "Copyright line", { wide: true }),
             text("msme", "MSME number"),
             text("gst", "GST number"),
         ],
+    },
+    {
+        title: "Footer links",
+        footer: true,
+        fields: [
+            text("links1Title", "First column heading"),
+            footerLinks("links1", "First column links"),
+            text("links2Title", "Second column heading"),
+            footerLinks("links2", "Second column links"),
+        ].map((field) => ({ ...field, wide: true })),
     },
 ];
 
@@ -481,10 +582,12 @@ export const INITIAL_CONTENT = {
             "product",
             PRODUCTS.map(([title, img, logo]) => ({ title, image: img, logo }))
         ),
-        clients: withIds(
-            "client",
-            CLIENTS.map(([title, img, size = "normal"]) => ({ title, image: img, size }))
+        categories: withIds(
+            "category",
+            CATEGORIES.map(([title, file]) => ({ title, image: `/categories/${file}.png` }))
         ),
+        clients: logos("client"),
+        expertise: logos("expertise"),
         team: withIds("person", [
             {
                 title: "Dhirendra G. Sanklecha",
@@ -517,6 +620,20 @@ export const INITIAL_CONTENT = {
         copyright: "© 2026 Sundaram Electronics. All rights reserved.",
         msme: "UDYAM-GJ-13-0003458",
         gst: "24CFSPS0285L1ZR",
+        links1Title: "About Us",
+        links1: withIds("link1", [
+            { label: "Our Story", href: "/aboutuspage" },
+            { label: "Our Team", href: "/aboutuspage#founders-title" },
+            { label: "Core Values", href: "/aboutuspage#values-title" },
+            { label: "Contact Us", href: "/contactus" },
+        ]),
+        links2Title: "Information",
+        links2: withIds("link2", [
+            { label: "Home", href: "/" },
+            { label: "Products", href: "/#products" },
+            { label: "Business Segments", href: "/#business-segments" },
+            { label: "Our Clients", href: "/#clients" },
+        ]),
     },
 };
 

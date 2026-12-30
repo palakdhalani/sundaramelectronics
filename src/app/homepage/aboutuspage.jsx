@@ -73,25 +73,6 @@ export default function AboutUsSection({ content }) {
               backgroundSize: "14px 14px",
             }}
           />
-          <style jsx>{`
-            @keyframes dotGridPulse {
-              0%,
-              100% {
-                transform: translateX(-18px);
-              }
-              50% {
-                transform: translateX(16px);
-              }
-            }
-            .dot-grid-pulse {
-              animation: dotGridPulse 8s ease-in-out infinite;
-            }
-            @media (prefers-reduced-motion: reduce) {
-              .dot-grid-pulse {
-                animation: none;
-              }
-            }
-          `}</style>
 
           {/* Main Tinted Background Image */}
           <div className="absolute left-0 top-0 z-10 h-full w-[76%] overflow-hidden rounded-none shadow-md">

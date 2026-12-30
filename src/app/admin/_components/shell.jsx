@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LISTS } from "../_lib/content";
+import { HOME_SCREENS, listHref, LISTS } from "../_lib/content";
 import { signOut } from "../actions";
 import { useContent } from "./store";
 import { Button, FOCUS, IconButton } from "./ui";
@@ -14,6 +14,7 @@ export default function Shell({ children }) {
         useContent();
     const [menuOpen, setMenuOpen] = useState(false);
     const pathname = usePathname();
+    const [homeOpen, setHomeOpen] = useState(pathname.startsWith("/admin/pages/home"));
     const newCount = enquiries.filter(({ status }) => status === "New").length;
 
     const groups = [
@@ -28,14 +29,20 @@ export default function Shell({ children }) {
             links: Object.values(draft.pages).map(({ id, name }) => ({
                 href: `/admin/pages/${id}`,
                 label: name,
+                // Opens as a dropdown
+                children:
+                    id === "home" &&
+                    HOME_SCREENS.map((screen) => ({
+                        href: `/admin/pages/home/${screen.id}`,
+                        label: screen.name,
+                    })),
             })),
         },
         {
             title: "Content",
-            links: Object.entries(LISTS).map(([id, { name }]) => ({
-                href: `/admin/lists/${id}`,
-                label: name,
-            })),
+            links: Object.entries(LISTS)
+                .map(([id, { name }]) => ({ href: listHref(id), label: name }))
+                .filter(({ href }) => href.startsWith("/admin/lists/")),
         },
         {
             title: "Website",
@@ -79,30 +86,35 @@ export default function Shell({ children }) {
                                 <p className="px-3 pb-1 text-[13px] text-[#4C575E]">{title}</p>
                             )}
                             <ul>
-                                {links.map(({ href, label, count }) => {
-                                    const current = pathname === href;
-                                    return (
-                                        <li key={href}>
-                                            <Link
-                                                href={href}
-                                                onClick={() => setMenuOpen(false)}
-                                                aria-current={current ? "page" : undefined}
-                                                className={`flex min-h-10 items-center justify-between rounded-md px-3 text-[15px] ${FOCUS} ${
-                                                    current
-                                                        ? "bg-[#7B2D25] font-semibold text-white"
-                                                        : "hover:bg-[#CDD4D8]"
-                                                }`}
-                                            >
-                                                {label}
-                                                {count > 0 && (
-                                                    <span className="text-[13px] tabular-nums">
-                                                        {count} new
-                                                    </span>
-                                                )}
-                                            </Link>
-                                        </li>
-                                    );
-                                })}
+                                {links.map(({ children: subLinks, ...link }) => (
+                                    <li key={link.href}>
+                                        <NavLink
+                                            {...link}
+                                            current={pathname === link.href}
+                                            expanded={subLinks ? homeOpen : undefined}
+                                            onClick={() => {
+                                                // Opens the dropdown; a second click closes it.
+                                                // On phones the menu stays open to show it.
+                                                if (subLinks)
+                                                    setHomeOpen(!homeOpen || pathname !== link.href);
+                                                else setMenuOpen(false);
+                                            }}
+                                        />
+                                        {subLinks && homeOpen && (
+                                            <ul className="my-1 ml-3 border-l border-[#B4BDC2] pl-2">
+                                                {subLinks.map((subLink) => (
+                                                    <li key={subLink.href}>
+                                                        <NavLink
+                                                            {...subLink}
+                                                            current={pathname === subLink.href}
+                                                            onClick={() => setMenuOpen(false)}
+                                                        />
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        )}
+                                    </li>
+                                ))}
                             </ul>
                         </div>
                     ))}
@@ -159,5 +171,22 @@ export default function Shell({ children }) {
                 )}
             </div>
         </div>
+    );
+}
+
+function NavLink({ href, label, count, current, expanded, onClick }) {
+    return (
+        <Link
+            href={href}
+            onClick={onClick}
+            aria-current={current ? "page" : undefined}
+            aria-expanded={expanded}
+            className={`flex min-h-10 items-center justify-between rounded-md px-3 py-1.5 text-[15px] leading-snug ${FOCUS} ${
+                current ? "bg-[#7B2D25] font-semibold text-white" : "hover:bg-[#CDD4D8]"
+            }`}
+        >
+            {label}
+            {count > 0 && <span className="text-[13px] tabular-nums">{count} new</span>}
+        </Link>
     );
 }

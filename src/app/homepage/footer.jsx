@@ -2,28 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { phoneHref } from "../../lib/text";
 
-const LINK_GROUPS = [
-  {
-    title: "About Us",
-    links: [
-      { label: "Our Story", href: "/aboutuspage" },
-      { label: "Our Team", href: "/aboutuspage#founders-title" },
-      { label: "Core Values", href: "/aboutuspage#values-title" },
-      { label: "Contact Us", href: "/contactus" },
-    ],
-  },
-  {
-    title: "Information",
-    links: [
-      { label: "Home", href: "/" },
-      { label: "Products", href: "/#products" },
-      { label: "Business Segments", href: "/#business-segments" },
-      { label: "Our Clients", href: "/#clients" },
-    ],
-  },
-];
-
 export default function Footer({ settings }) {
+  const linkGroups = [
+    { id: "links1", title: settings.links1Title, links: settings.links1 },
+    { id: "links2", title: settings.links2Title, links: settings.links2 },
+  ];
+
   return (
     <footer
       id="contact"
@@ -53,12 +37,12 @@ export default function Footer({ settings }) {
             </p>
           </div>
 
-          {LINK_GROUPS.map(({ title, links }) => (
-            <nav key={title} aria-label={title}>
+          {linkGroups.map(({ id, title, links }) => (
+            <nav key={id} aria-label={title}>
               <h3 className="text-base font-semibold">{title}</h3>
               <ul className="mt-5 space-y-3.5">
-                {links.map(({ label, href }) => (
-                  <li key={label}>
+                {links.filter(({ label, href }) => label && href).map(({ id, label, href }) => (
+                  <li key={id}>
                     <Link
                       href={href}
                       className="text-[15px] text-white/80 transition-colors hover:text-white"
@@ -74,28 +58,32 @@ export default function Footer({ settings }) {
           <div className="col-span-2 lg:col-span-1">
             <h3 className="text-base font-semibold">Contact Us</h3>
             <div className="mt-5 space-y-3.5 text-[15px] text-white/80">
-              <a
-                href={`mailto:${settings.email}`}
-                className="flex items-start gap-2.5 transition-colors hover:text-white"
-              >
-                <svg className="mt-0.5 h-4 w-4 shrink-0 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-                  <rect width="20" height="16" x="2" y="4" rx="2" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                </svg>
-                <span>{settings.email}</span>
-              </a>
-              <a
-                href={phoneHref(settings.phone1)}
-                className="flex items-start gap-2.5 transition-colors hover:text-white"
-              >
-                <svg className="mt-0.5 h-4 w-4 shrink-0 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
-                </svg>
-                <span>
-                  {settings.phone1}
-                  <span className="block text-white/65">{settings.phone1Name}</span>
-                </span>
-              </a>
+              {settings.email && (
+                <a
+                  href={`mailto:${settings.email}`}
+                  className="flex items-start gap-2.5 transition-colors hover:text-white"
+                >
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect width="20" height="16" x="2" y="4" rx="2" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                  </svg>
+                  <span>{settings.email}</span>
+                </a>
+              )}
+              {settings.phone1 && (
+                <a
+                  href={phoneHref(settings.phone1)}
+                  className="flex items-start gap-2.5 transition-colors hover:text-white"
+                >
+                  <svg className="mt-0.5 h-4 w-4 shrink-0 fill-none stroke-current" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+                  </svg>
+                  <span>
+                    {settings.phone1}
+                    <span className="block text-white/65">{settings.phone1Name}</span>
+                  </span>
+                </a>
+              )}
               {settings.phone2 && (
                 <a
                   href={phoneHref(settings.phone2)}
@@ -164,11 +152,17 @@ export default function Footer({ settings }) {
             </p>
           </div>
           <p className="flex flex-col gap-1 sm:flex-row sm:gap-0">
-            <span>MSME: {settings.msme}</span>
-            <span aria-hidden="true" className="hidden px-2 sm:inline">
-              ·
-            </span>
-            <span>GST: {settings.gst}</span>
+            {settings.msme && (
+              <span>MSME: {settings.msme}</span>
+            )}
+            {settings.msme && settings.gst && (
+              <span aria-hidden="true" className="hidden px-2 sm:inline">
+                ·
+              </span>
+            )}
+            {settings.gst && (
+              <span>GST: {settings.gst}</span>
+            )}
           </p>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use server";
 
-import { updateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { credentialsMatch, endSession, isAdmin, startSession } from "../../lib/auth";
 import { CONTENT_TAG, saveContent } from "../../lib/content";
@@ -43,6 +43,8 @@ export async function saveSite(content) {
         return { error: "Not saved. Check the connection and try again." };
     }
     updateTag(CONTENT_TAG);
+    // Pages built while the database was unreachable do not carry the tag.
+    revalidatePath("/", "layout");
     return {};
 }
 

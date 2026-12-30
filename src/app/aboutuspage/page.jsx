@@ -19,7 +19,7 @@ export default async function AboutUsPage() {
 
     return (
         <>
-            <Navbar alwaysVisible />
+            <Navbar alwaysVisible categories={lists.categories} />
             <main>
                 {hero ? <AboutHero content={hero} /> : <div className="h-[84px]" />}
                 {story && <StorySection content={story} />}

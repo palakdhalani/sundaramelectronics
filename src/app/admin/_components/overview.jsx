@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LISTS } from "../_lib/content";
+import { listHref, LISTS } from "../_lib/content";
 import { useContent } from "./store";
 import { Breaker, FOCUS, PageTitle } from "./ui";
 
@@ -90,7 +90,7 @@ export default function Overview() {
                     <ul className="divide-y divide-[#D9DEE1]">
                         {Object.entries(LISTS).map(([id, { name }]) => (
                             <li key={id} className="flex items-center justify-between py-3.5">
-                                <Link href={`/admin/lists/${id}`} className={LINK}>
+                                <Link href={listHref(id)} className={LINK}>
                                     {name}
                                 </Link>
                                 <span className="text-sm text-[#4C575E] tabular-nums">

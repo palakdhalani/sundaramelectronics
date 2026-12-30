@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import Image from "next/image";
+import { isValid } from "../_lib/content";
 
 export const FOCUS =
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7B2D25]";
@@ -101,7 +102,8 @@ const INPUT = `w-full rounded-md border border-[#B9C1C6] bg-white px-3 py-2.5 te
 
 export function Field({ field, value, onChange }) {
     const id = useId();
-    const hintId = field.hint ? `${id}-hint` : undefined;
+    const invalid = !isValid(field, value);
+    const hintId = field.hint || invalid ? `${id}-hint` : undefined;
 
     if (field.type === "list") {
         return <ListField field={field} value={value} onChange={onChange} />;
@@ -116,6 +118,7 @@ export function Field({ field, value, onChange }) {
         value: value ?? "",
         required: field.required,
         "aria-describedby": hintId,
+        "aria-invalid": invalid || undefined,
         onChange: (event) => onChange(event.target.value),
     };
 
@@ -145,9 +148,12 @@ export function Field({ field, value, onChange }) {
                     className={`mt-2 block ${INPUT}`}
                 />
             )}
-            {field.hint && (
-                <p id={hintId} className="mt-1.5 text-[13px] text-[#5F6A71]">
-                    {field.hint}
+            {hintId && (
+                <p
+                    id={hintId}
+                    className={`mt-1.5 text-[13px] ${invalid ? "font-semibold text-[#A3271B]" : "text-[#5F6A71]"}`}
+                >
+                    {invalid ? field.format.message : field.hint}
                 </p>
             )}
         </div>
@@ -224,15 +230,16 @@ export const moveItem = (items, from, to) => {
 function ListField({ field, value, onChange }) {
     const items = value ?? [];
     const nameKey = field.fields[0].key;
+    const [addedIds, setAddedIds] = useState([]); // new items start open
 
-    const add = () =>
+    const add = () => {
+        const id = crypto.randomUUID();
+        setAddedIds([...addedIds, id]);
         onChange([
             ...items,
-            {
-                id: crypto.randomUUID(),
-                ...Object.fromEntries(field.fields.map(({ key }) => [key, ""])),
-            },
+            { id, ...Object.fromEntries(field.fields.map(({ key }) => [key, ""])) },
         ]);
+    };
 
     return (
         <fieldset>
@@ -240,7 +247,7 @@ function ListField({ field, value, onChange }) {
             <ul className="mt-2 divide-y divide-[#D9DEE1] rounded-md border border-[#C9D0D4]">
                 {items.map((item, index) => (
                     <li key={item.id}>
-                        <details className="group" open={item[nameKey] === "" || undefined}>
+                        <details className="group" open={addedIds.includes(item.id) || undefined}>
                             <summary
                                 className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-md px-4 text-[15px] ${FOCUS}`}
                             >
@@ -311,18 +318,35 @@ function ListField({ field, value, onChange }) {
     );
 }
 
-export function PageTitle({ title, children, action }) {
+// level 2 is for a titled part inside a screen that already has its own title
+export function PageTitle({ title, children, action, level = 1 }) {
+    const Heading = `h${level}`;
     return (
         <header className="mb-7 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
             <div>
-                <h1 className="text-[28px] leading-tight font-semibold tracking-tight">
+                <Heading
+                    className={`leading-tight font-semibold tracking-tight ${level === 1 ? "text-[28px]" : "text-xl"}`}
+                >
                     {title}
-                </h1>
+                </Heading>
                 {children && (
                     <p className="mt-1.5 max-w-[62ch] text-[15px] text-[#4C575E]">{children}</p>
                 )}
             </div>
             {action}
         </header>
+    );
+}
+
+export function LivePageLink({ href }) {
+    return (
+        <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`inline-flex min-h-10 items-center rounded-md border border-[#C3CACE] bg-white px-4 text-sm font-semibold hover:border-[#8A949A] ${FOCUS}`}
+        >
+            Open live page
+        </a>
     );
 }

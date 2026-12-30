@@ -1,12 +1,6 @@
-"use client";
+import LogoStrip from "./logo-strip";
 
-import { useState } from "react";
-import LogoImage from "./logo-image";
-
-export default function Expertise({ content, clients }) {
-  const logos = clients.filter(({ image }) => image);
-  const [paused, setPaused] = useState(false);
-
+export default function Expertise({ content, logos }) {
   return (
     <section
       id="expertise"
@@ -15,9 +9,11 @@ export default function Expertise({ content, clients }) {
     >
       <div className="mx-auto max-w-4xl px-6 text-center">
         {/* Centered Pill Eyebrow */}
-        <span className="inline-block rounded-full bg-[#7B2D25]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#7B2D25]">
-          {content.eyebrow}
-        </span>
+        {content.eyebrow && (
+          <span className="inline-block rounded-full bg-[#7B2D25]/10 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#7B2D25]">
+            {content.eyebrow}
+          </span>
+        )}
 
         {/* Centered Heading */}
         <h2 className="mt-5 text-3xl font-extrabold tracking-tight text-[#1C1C1C] sm:text-5xl">
@@ -30,43 +26,7 @@ export default function Expertise({ content, clients }) {
         </p>
       </div>
 
-      {/* Right-to-Left Marquee (Pause on Hover) */}
-      <div
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        className="mt-14 w-full select-none overflow-hidden"
-      >
-        <div
-          className="expertise-marquee flex w-max items-center gap-14 sm:gap-20"
-          style={{ animationPlayState: paused ? "paused" : "running" }}
-        >
-          {[...logos, ...logos].map((logo, idx) => (
-            <LogoImage key={idx} logo={logo} />
-          ))}
-        </div>
-      </div>
-
-      <style jsx>{`
-        @keyframes expertiseMarquee {
-          0% {
-            transform: translateX(0%);
-          }
-          100% {
-            transform: translateX(-50%);
-          }
-        }
-        .expertise-marquee {
-          animation: expertiseMarquee 38s linear infinite;
-        }
-        .expertise-marquee:hover {
-          animation-play-state: paused;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .expertise-marquee {
-            animation: none;
-          }
-        }
-      `}</style>
+      <LogoStrip items={logos} />
     </section>
   );
 }

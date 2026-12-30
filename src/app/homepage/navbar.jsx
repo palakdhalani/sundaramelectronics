@@ -2,11 +2,12 @@
 
 import { useState, useEffect, useRef, forwardRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 const NAV_LINKS = [
     { label: "Home", href: "#home" },
     { label: "About Us", href: "/aboutuspage" },
-    { label: "Products", href: "#products" },
+    { label: "Products", href: "/product-categories", dropdown: true },
     { label: "Blog", href: "#blog" },
     { label: "Contact Us", href: "/contactus" },
 ];
@@ -20,8 +21,94 @@ const LANGUAGES = [
     { code: "bn", label: "বাংলা", short: "বাং" },
 ];
 
-const Navbar = forwardRef(function Navbar({ alwaysVisible = false }, ref) {
+const setTranslateCookie = (code) => {
+    document.cookie = `googtrans=/en/${code}; path=/`;
+};
+
+const Chevron = ({ open }) => (
+    <svg
+        className={`h-4 w-4 fill-none stroke-current transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        strokeWidth="2"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+    >
+        <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+    </svg>
+);
+
+// "Products" in the desktop bar: opens on hover, click or keyboard.
+function ProductsMenu({ label, href, categories, linkColor, open, setOpen }) {
+    const hovering = useRef(false);
+    const buttonRef = useRef(null);
+
+    const onHover = (event) => {
+        if (event.pointerType !== "mouse") return;
+        const inside = event.type === "pointerenter";
+        hovering.current = inside;
+        setOpen(inside);
+    };
+
+    return (
+        <div
+            onPointerEnter={onHover}
+            onPointerLeave={onHover}
+            onBlur={(event) => {
+                if (!hovering.current && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+            }}
+            onKeyDown={(event) => {
+                if (event.key !== "Escape" || !open) return;
+                setOpen(false);
+                buttonRef.current?.focus();
+            }}
+        >
+            {/* As tall as the bar, so the pointer never leaves on its way to the panel */}
+            <button
+                ref={buttonRef}
+                type="button"
+                aria-expanded={open}
+                aria-controls="products-menu"
+                onClick={() => setOpen(hovering.current || !open)}
+                className={`-my-2.5 flex h-[84px] cursor-pointer items-center gap-1.5 text-sm font-semibold tracking-wide transition-colors sm:text-base ${linkColor}`}
+            >
+                {label}
+                <Chevron open={open} />
+            </button>
+            {open && (
+                <div id="products-menu" className="absolute inset-x-0 top-full px-5 md:px-10">
+                    <div className="mx-auto max-h-[calc(100dvh-100px)] max-w-[1240px] overflow-y-auto rounded-xl border border-[#1C1C1C]/10 bg-white p-6 text-[#1C1C1C] shadow-xl">
+                        <ul className="grid grid-cols-4 gap-x-4 gap-y-1">
+                            {categories.map(({ id, title }) => (
+                                <li key={id}>
+                                    <a
+                                        href={`${href}#${id}`}
+                                        onClick={() => setOpen(false)}
+                                        className="flex h-full min-h-14 items-center rounded-lg px-4 py-2 text-[15px] leading-5 font-semibold transition-colors hover:bg-[#7B2D25]/8 hover:text-[#7B2D25]"
+                                    >
+                                        {title}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                        <div className="mt-4 border-t border-[#1C1C1C]/10 px-4 pt-4">
+                            <Link
+                                href={href}
+                                onClick={() => setOpen(false)}
+                                className="text-[15px] font-semibold text-[#7B2D25] hover:underline"
+                            >
+                                View all categories
+                            </Link>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
+const Navbar = forwardRef(function Navbar({ alwaysVisible = false, categories = [] }, ref) {
     const [menuOpen, setMenuOpen] = useState(false);
+    const [productsOpen, setProductsOpen] = useState(false);
+    const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
     const [showNavbar, setShowNavbar] = useState(alwaysVisible);
     const [scrolledPastHero, setScrolledPastHero] = useState(alwaysVisible);
     const [selectedLang, setSelectedLang] = useState(LANGUAGES[0]);
@@ -123,7 +210,7 @@ const Navbar = forwardRef(function Navbar({ alwaysVisible = false }, ref) {
         setLangOpen(false);
 
         // Set googtrans cookie as reliable fallback
-        document.cookie = `googtrans=/en/${lang.code}; path=/`;
+        setTranslateCookie(lang.code);
 
         const select = document.querySelector(".goog-te-combo");
         if (select) {
@@ -131,6 +218,11 @@ const Navbar = forwardRef(function Navbar({ alwaysVisible = false }, ref) {
             select.dispatchEvent(new Event("change"));
         }
     };
+
+    const linkColor =
+        alwaysVisible || scrolledPastHero
+            ? "text-[#1C1C1C] hover:text-[#7B2D25]"
+            : "text-white hover:opacity-80";
 
     return (
         <>
@@ -202,15 +294,20 @@ const Navbar = forwardRef(function Navbar({ alwaysVisible = false }, ref) {
                     aria-label="Primary Navigation"
                     className="hidden flex-1 items-center justify-center gap-8 lg:flex"
                 >
-                    {NAV_LINKS.map((link) => (
+                    {NAV_LINKS.map((link) => link.dropdown ? (
+                        <ProductsMenu
+                            key={link.href}
+                            {...link}
+                            categories={categories}
+                            linkColor={linkColor}
+                            open={productsOpen}
+                            setOpen={setProductsOpen}
+                        />
+                    ) : (
                         <a
                             key={link.href}
                             href={alwaysVisible && link.href.startsWith("#") ? `/${link.href}` : link.href}
-                            className={`text-sm font-semibold tracking-wide transition-colors sm:text-base ${
-                                alwaysVisible || scrolledPastHero
-                                    ? "text-[#1C1C1C] hover:text-[#7B2D25]"
-                                    : "text-white hover:opacity-80"
-                            }`}
+                            className={`text-sm font-semibold tracking-wide transition-colors sm:text-base ${linkColor}`}
                         >
                             {link.label}
                         </a>
@@ -295,7 +392,7 @@ const Navbar = forwardRef(function Navbar({ alwaysVisible = false }, ref) {
             {/* Full-Screen Animated Mobile Menu */}
             <div
                 aria-hidden={!menuOpen}
-                className={`fixed inset-0 z-[70] flex flex-col justify-between bg-[#7B2D25] px-6 py-6 text-white transition-all duration-300 ease-out lg:hidden ${
+                className={`fixed inset-0 z-[70] flex flex-col justify-between gap-6 overflow-y-auto bg-[#7B2D25] px-6 py-6 text-white transition-all duration-300 ease-out lg:hidden ${
                     menuOpen
                         ? "pointer-events-auto translate-y-0 opacity-100"
                         : "pointer-events-none -translate-y-4 opacity-0"
@@ -318,7 +415,34 @@ const Navbar = forwardRef(function Navbar({ alwaysVisible = false }, ref) {
                 </div>
 
                 <nav aria-label="Mobile Navigation" className="flex flex-col items-center gap-6">
-                    {NAV_LINKS.map((link) => (
+                    {NAV_LINKS.map((link) => link.dropdown ? (
+                        <div key={link.href} className="flex w-full flex-col items-center">
+                            <button
+                                type="button"
+                                aria-expanded={mobileProductsOpen}
+                                onClick={() => setMobileProductsOpen((prev) => !prev)}
+                                className="flex items-center gap-2 text-2xl font-bold tracking-wide text-white"
+                            >
+                                {link.label}
+                                <Chevron open={mobileProductsOpen} />
+                            </button>
+                            {mobileProductsOpen && (
+                                <ul className="mt-4 grid w-full max-w-md grid-cols-2 gap-x-4 rounded-xl bg-white/10 p-4">
+                                    {[{ id: "", title: "View all categories" }, ...categories].map(({ id, title }) => (
+                                        <li key={id} className={id ? "" : "col-span-2"}>
+                                            <a
+                                                href={id ? `${link.href}#${id}` : link.href}
+                                                onClick={() => setMenuOpen(false)}
+                                                className={`flex min-h-11 items-center py-1.5 text-[15px] leading-5 font-semibold ${id ? "" : "underline underline-offset-4"}`}
+                                            >
+                                                {title}
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </div>
+                    ) : (
                         <a
                             key={link.href}
                             href={alwaysVisible && link.href.startsWith("#") ? `/${link.href}` : link.href}

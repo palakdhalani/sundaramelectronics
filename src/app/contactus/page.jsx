@@ -7,12 +7,12 @@ import { getSiteContent } from "../../lib/content";
 export const revalidate = 300;
 
 export default async function ContactUsPage() {
-    const { pages, settings } = await getSiteContent();
+    const { pages, lists, settings } = await getSiteContent();
     const { form } = pages.contact;
 
     return (
         <>
-            <Navbar alwaysVisible />
+            <Navbar alwaysVisible categories={lists.categories} />
             <main>
                 {form ? <ContactSection content={form} /> : <div className="h-[84px]" />}
             </main>

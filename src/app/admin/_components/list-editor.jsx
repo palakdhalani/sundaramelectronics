@@ -5,7 +5,7 @@ import { LISTS } from "../_lib/content";
 import { useContent } from "./store";
 import { Button, Field, IconButton, moveItem, PageTitle, Thumb } from "./ui";
 
-export default function ListEditor({ listId }) {
+export default function ListEditor({ listId, titleLevel }) {
     const { draft, setList, setToast } = useContent();
     const [query, setQuery] = useState("");
     const [editing, setEditing] = useState(null);
@@ -43,6 +43,7 @@ export default function ListEditor({ listId }) {
         <>
             <PageTitle
                 title={config.name}
+                level={titleLevel}
                 action={
                     <Button
                         look="primary"

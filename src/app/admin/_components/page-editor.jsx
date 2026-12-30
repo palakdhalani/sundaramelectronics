@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { LISTS } from "../_lib/content";
+import { listHref, LISTS } from "../_lib/content";
 import { useContent } from "./store";
-import { Breaker, Button, Field, FOCUS, PageTitle } from "./ui";
+import { Breaker, Button, Field, FOCUS, LivePageLink, PageTitle } from "./ui";
 
 export default function PageEditor({ pageId }) {
     const { draft, toggleSection, setSectionValue } = useContent();
@@ -19,16 +19,7 @@ export default function PageEditor({ pageId }) {
         <>
             <PageTitle
                 title={page.name}
-                action={
-                    <a
-                        href={page.path}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`inline-flex min-h-10 items-center rounded-md border border-[#C3CACE] bg-white px-4 text-sm font-semibold hover:border-[#8A949A] ${FOCUS}`}
-                    >
-                        Open live page
-                    </a>
-                }
+                action={<LivePageLink href={page.path} />}
             >
                 Sections are listed in the order visitors see them.
             </PageTitle>
@@ -103,7 +94,7 @@ export default function PageEditor({ pageId }) {
                         <p className="mt-7 border-t border-[#D9DEE1] pt-5 text-[15px]">
                             To change what is listed here, go to{" "}
                             <Link
-                                href={`/admin/lists/${active.managedIn}`}
+                                href={listHref(active.managedIn)}
                                 className={`font-semibold text-[#7B2D25] underline underline-offset-4 ${FOCUS}`}
                             >
                                 {list.name}

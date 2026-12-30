@@ -58,7 +58,29 @@ iframe.goog-te-banner-frame,
   animation: marquee-rtl 36s linear infinite;
 }
 
+/* Moving logo strips: Clients and Expertise on the home page */
+.logo-marquee {
+  animation: marquee-rtl 38s linear infinite;
+}
+
+/* Dot pattern behind the About intro photo */
+@keyframes dot-grid-pulse {
+  0%,
+  100% {
+    transform: translateX(-18px);
+  }
+  50% {
+    transform: translateX(16px);
+  }
+}
+
+.dot-grid-pulse {
+  animation: dot-grid-pulse 8s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .logo-marquee,
+  .dot-grid-pulse,
   .animate-marquee-rtl,
   .animate-marquee-rtl-slow {
     animation: none;

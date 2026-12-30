@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -14,6 +14,21 @@ export default function Hero({ content }) {
   const [wordIndex, setWordIndex] = useState(0);
   const [charCount, setCharCount] = useState(words[0]?.length ?? 0);
   const [isDeleting, setIsDeleting] = useState(false);
+  const videoRef = useRef(null);
+
+  // Plays only while the hero is on screen. With reduced motion, or if the
+  // browser blocks it, the still first frame underneath stays visible.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const video = videoRef.current;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (words.length === 0) return;
@@ -50,20 +65,29 @@ export default function Hero({ content }) {
       aria-label="Sundaram Electronics Hero"
       className="relative flex min-h-svh w-full items-center overflow-hidden bg-[#2B0E0B] pt-[84px]"
     >
-      {/* Photo, tinted maroon: darkest behind the text, clearer on the right */}
-      <div className="pointer-events-none absolute inset-x-0 top-[84px] bottom-0">
-        {content.image && (
-          <Image
-            src={content.image}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-[70%_center] grayscale"
-          />
-        )}
-        <div className="absolute inset-0 bg-[#7B2D25] mix-blend-multiply" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(43,14,11,0.72)_0%,rgba(43,14,11,0.5)_45%,rgba(43,14,11,0.08)_100%)]" />
+      {/* Video with a maroon shade: darkest behind the text, clear on the right */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[84px] bottom-0">
+        <Image
+          src="/hero-video-poster.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <video
+          ref={videoRef}
+          muted
+          loop
+          playsInline
+          preload="none"
+          tabIndex={-1}
+          className="absolute inset-0 h-full w-full object-cover"
+        >
+          <source src="/hero-video-mobile.mp4" type="video/mp4" media="(max-width: 767px)" />
+          <source src="/hero-video.mp4" type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-[#2B0E0B]/70 md:bg-transparent md:bg-[linear-gradient(90deg,rgba(43,14,11,0.9)_0%,rgba(43,14,11,0.78)_40%,rgba(43,14,11,0.3)_70%,rgba(43,14,11,0.1)_100%)]" />
       </div>
 
       <div className="relative z-10 w-full px-5 py-14 sm:px-12 lg:px-[12.5vw]">

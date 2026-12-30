@@ -28,7 +28,7 @@ export default async function Home() {
   return (
     <main className="min-h-screen bg-white">
       <ScrollAnimator />
-      <Navbar alwaysVisible />
+      <Navbar alwaysVisible categories={lists.categories} />
       {hero ? <Hero content={hero} /> : <div className="h-[84px]" />}
       {intro && <Aboutuspage content={intro} />}
       {stats && <Box content={stats} />}
@@ -36,8 +36,8 @@ export default async function Home() {
       {products && <ThirdSection content={products} products={lists.products} />}
       {/* <FourthSection /> */}
       {segments && <Features content={segments} />}
-      {clients && <Clients content={clients} clients={lists.clients} />}
-      {expertise && <Expertise content={expertise} clients={lists.clients} />}
+      {clients && <Clients content={clients} logos={lists.clients} />}
+      {expertise && <Expertise content={expertise} logos={lists.expertise} />}
       {enquiry && <Getintouch content={enquiry} settings={settings} />}
       {/* <Blog /> */}
       {/* <FAQ /> */}

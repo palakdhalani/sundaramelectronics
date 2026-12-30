@@ -1,7 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { getDb } from "./db";
-import { INITIAL_CONTENT, LISTS, SETTINGS_GROUPS } from "../app/admin/_lib/content";
+import { INITIAL_CONTENT, isValid, LISTS, SETTINGS_GROUPS } from "../app/admin/_lib/content";
 
 export const CONTENT_TAG = "content";
 const DOC_ID = "site";
@@ -138,7 +138,7 @@ function cleanValue(field, value) {
     const text = typeof value === "string" ? value.trim().slice(0, 5000) : "";
     // Images are files on this site; links must be ordinary web addresses.
     if (field.type === "image") return /^\/(?!\/)/.test(text) ? text : "";
-    if (field.inputType === "url") return /^https?:\/\//i.test(text) ? text : "";
+    if (!isValid(field, text)) return "";
     if (field.type === "select") {
         return field.options.some((option) => option.value === text)
             ? text
