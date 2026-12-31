@@ -36,7 +36,8 @@ const Chevron = ({ open }) => (
     </svg>
 );
 
-// "Products" in the desktop bar: opens on hover, click or keyboard.
+// "Products" in the desktop bar: the label goes to the products page, the
+// categories open on hover or with the arrow button.
 function ProductsMenu({ label, href, categories, linkColor, open, setOpen }) {
     const hovering = useRef(false);
     const buttonRef = useRef(null);
@@ -62,17 +63,24 @@ function ProductsMenu({ label, href, categories, linkColor, open, setOpen }) {
             }}
         >
             {/* As tall as the bar, so the pointer never leaves on its way to the panel */}
-            <button
-                ref={buttonRef}
-                type="button"
-                aria-expanded={open}
-                aria-controls="products-menu"
-                onClick={() => setOpen(hovering.current || !open)}
-                className={`-my-2.5 flex h-[84px] cursor-pointer items-center gap-1.5 text-sm font-semibold tracking-wide transition-colors sm:text-base ${linkColor}`}
+            <div
+                className={`-my-2.5 flex h-[84px] items-center text-sm font-semibold tracking-wide transition-colors sm:text-base ${linkColor}`}
             >
-                {label}
-                <Chevron open={open} />
-            </button>
+                <Link href={href} onClick={() => setOpen(false)} className="flex h-full items-center">
+                    {label}
+                </Link>
+                <button
+                    ref={buttonRef}
+                    type="button"
+                    aria-label="Show product categories"
+                    aria-expanded={open}
+                    aria-controls="products-menu"
+                    onClick={() => setOpen(hovering.current || !open)}
+                    className="flex h-full cursor-pointer items-center px-1.5"
+                >
+                    <Chevron open={open} />
+                </button>
+            </div>
             {open && (
                 <div id="products-menu" className="absolute inset-x-0 top-full px-5 md:px-10">
                     <div className="mx-auto max-h-[calc(100dvh-100px)] max-w-[1240px] overflow-y-auto rounded-xl border border-[#1C1C1C]/10 bg-white p-6 text-[#1C1C1C] shadow-xl">
@@ -417,15 +425,20 @@ const Navbar = forwardRef(function Navbar({ alwaysVisible = false, categories = 
                 <nav aria-label="Mobile Navigation" className="flex flex-col items-center gap-6">
                     {NAV_LINKS.map((link) => link.dropdown ? (
                         <div key={link.href} className="flex w-full flex-col items-center">
-                            <button
-                                type="button"
-                                aria-expanded={mobileProductsOpen}
-                                onClick={() => setMobileProductsOpen((prev) => !prev)}
-                                className="flex items-center gap-2 text-2xl font-bold tracking-wide text-white"
-                            >
-                                {link.label}
-                                <Chevron open={mobileProductsOpen} />
-                            </button>
+                            <div className="relative flex items-center text-2xl font-bold tracking-wide text-white">
+                                <Link href={link.href} onClick={() => setMenuOpen(false)}>
+                                    {link.label}
+                                </Link>
+                                <button
+                                    type="button"
+                                    aria-label="Show product categories"
+                                    aria-expanded={mobileProductsOpen}
+                                    onClick={() => setMobileProductsOpen((prev) => !prev)}
+                                    className="absolute left-full flex h-11 w-11 items-center justify-center"
+                                >
+                                    <Chevron open={mobileProductsOpen} />
+                                </button>
+                            </div>
                             {mobileProductsOpen && (
                                 <ul className="mt-4 grid w-full max-w-md grid-cols-2 gap-x-4 rounded-xl bg-white/10 p-4">
                                     {[{ id: "", title: "View all categories" }, ...categories].map(({ id, slug, title }) => (

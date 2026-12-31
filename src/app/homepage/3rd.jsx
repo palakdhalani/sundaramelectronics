@@ -3,9 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function ThirdSection({ content, products }) {
   const [activeIndex, setActiveIndex] = useState(null);
+  const router = useRouter();
 
   return (
     <section
@@ -31,9 +33,13 @@ export default function ThirdSection({ content, products }) {
               <div
                 key={product.id}
                 onMouseEnter={() => setActiveIndex(idx)}
-                onClick={() =>
-                  setActiveIndex((prev) => (prev === idx ? null : idx))
-                }
+                onClick={() => {
+                  if (isActive) {
+                    router.push("/product-categories");
+                  } else {
+                    setActiveIndex(idx);
+                  }
+                }}
                 className={`relative w-full flex-none cursor-pointer overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-full sm:w-auto ${isActive
                   ? "h-60 sm:flex-[3.8_1_0%]"
                   : "h-20 sm:flex-[1_1_0%]"
