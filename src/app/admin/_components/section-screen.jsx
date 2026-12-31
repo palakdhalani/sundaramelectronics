@@ -9,7 +9,7 @@ import { Breaker, Field, LivePageLink, PageTitle } from "./ui";
 const FOOTER_GROUPS = SETTINGS_GROUPS.map((group) => ({
     ...group,
     fields: group.fields.filter(({ notInFooter }) => !notInFooter),
-})).sort((a, b) => Boolean(b.footer) - Boolean(a.footer));
+})).filter(({ fields }) => fields.length > 0).sort((a, b) => Boolean(b.footer) - Boolean(a.footer));
 
 // Everything about one home page section on a single screen
 export default function SectionScreen({ screenId }) {

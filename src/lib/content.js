@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { getDb } from "./db";
+import { withSlugs } from "./text";
 import { INITIAL_CONTENT, isValid, LISTS, SETTINGS_GROUPS } from "../app/admin/_lib/content";
 
 export const CONTENT_TAG = "content";
@@ -27,9 +28,18 @@ function withSaved(saved) {
                 },
             ])
         ),
-        lists: { ...INITIAL_CONTENT.lists, ...saved?.lists },
+        lists: { ...INITIAL_CONTENT.lists, ...saved?.lists, categories: categoriesWith(saved) },
         settings: { ...INITIAL_CONTENT.settings, ...saved?.settings },
     };
+}
+
+// Categories saved before they could hold products have no "items" yet.
+function categoriesWith(saved) {
+    const initial = INITIAL_CONTENT.lists.categories;
+    return (saved?.lists?.categories ?? initial).map((category) => ({
+        ...category,
+        items: category.items ?? initial.find(({ id }) => id === category.id)?.items ?? [],
+    }));
 }
 
 const readSaved = async () => {
@@ -61,8 +71,13 @@ export async function getSiteContent() {
     }
 }
 
-// { pages: { home: { hero: values, … } } } with hidden sections left out
+// { pages: { home: { hero: values, … } } } with hidden sections left out.
+// Products are only in "catalogue": every page sends lists.categories to the menu.
 function forSite({ pages, lists, settings }) {
+    const catalogue = withSlugs(lists.categories).map((category) => ({
+        ...category,
+        items: withSlugs(category.items.filter(({ title }) => title)),
+    }));
     return {
         pages: Object.fromEntries(
             Object.entries(pages).map(([id, { sections }]) => [
@@ -72,7 +87,11 @@ function forSite({ pages, lists, settings }) {
                 ),
             ])
         ),
-        lists,
+        lists: {
+            ...lists,
+            categories: catalogue.map(({ id, slug, title, image }) => ({ id, slug, title, image })),
+        },
+        catalogue,
         settings,
     };
 }

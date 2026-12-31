@@ -47,7 +47,17 @@ export default function ListEditor({ listId, titleLevel }) {
                 action={
                     <Button
                         look="primary"
-                        onClick={() => setEditing({ id: crypto.randomUUID() })}
+                        onClick={() =>
+                            setEditing({
+                                id: crypto.randomUUID(),
+                                // Saving rejects a list that is missing
+                                ...Object.fromEntries(
+                                    config.fields
+                                        .filter(({ type }) => type === "list")
+                                        .map(({ key }) => [key, []])
+                                ),
+                            })
+                        }
                     >
                         Add {config.singular}
                     </Button>

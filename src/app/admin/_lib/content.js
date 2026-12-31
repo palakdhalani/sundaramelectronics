@@ -414,10 +414,33 @@ export const LISTS = {
         singular: "category",
         titleKey: "title",
         imageKey: "image",
-        usedOn: "Shown on the Product Categories page, in this order.",
+        usedOn: "Shown on the Product Categories page, in this order. Edit a category to add the products inside it.",
         fields: [
             text("title", "Category name", { required: true }),
             image("image", "Image"),
+            list("items", "Products in this category", "product", [
+                text("title", "Product name", {
+                    hint: "A product without a name is not shown on the website.",
+                }),
+                text("brand", "Brand"),
+                image("image", "Product image"),
+                text("sku", "SKU"),
+                text("mfgSku", "Mfg SKU"),
+                area("specs", "Specifications", {
+                    hint: "One per line, such as Size: 1.5 sqmm. The first four are also shown at the top as Key Attributes.",
+                    rows: 8,
+                }),
+                area("body", "Product details", {
+                    hint: "Text for the Product Details tab. Leave empty to hide the tab.",
+                }),
+                text("datasheet", "Datasheet link", {
+                    format: LINK_FORMAT,
+                    hint: "Address of the PDF, such as a Google Drive link. Leave empty to hide the button.",
+                }),
+                text("group", "Same product in other brands", {
+                    hint: "Give the same name here to products that differ only by brand, such as 1.5 sqmm wire. Each page then links to the other brands.",
+                }),
+            ]),
         ],
     },
     clients: {
@@ -532,6 +555,24 @@ const CATEGORIES = [
     ["Complete IT Products & Technology Solutions", "it-products"],
 ];
 
+// Starting products, by the category's image name
+const CATEGORY_ITEMS = {
+    "domestic-fans": [
+        ["Standard Ceiling Fan", "/standard celing fans.jpeg", "Number of Blades: 3\nColor: Brown"],
+        ["Decorative Ceiling Fan", "/celing decorative fans.jpeg", "Number of Blades: 3\nColor: Blue"],
+        [
+            "Premium Ceiling Fan",
+            "/premuim celing fans.png",
+            "Number of Blades: 4\nColor: Copper Brown\nLight: With lights",
+        ],
+    ].map(([title, img, specs]) => ({
+        title,
+        brand: "Sundaram",
+        image: img,
+        specs: `Product Type: Ceiling Fan\n${specs}`,
+    })),
+};
+
 export const SETTINGS_GROUPS = [
     {
         title: "Contact details",
@@ -552,6 +593,17 @@ export const SETTINGS_GROUPS = [
             url("instagram", "Instagram", { wide: true }),
             url("maps", "Google Maps", { wide: true }),
         ],
+    },
+    {
+        title: "Product page boxes",
+        fields: [
+            ["promiseGst", "GST box"],
+            ["promiseReplacement", "Replacement box"],
+            ["promiseOriginal", "Original products box"],
+            ["promiseWarranty", "Warranty box"],
+        ].map(([key, label]) =>
+            text(key, label, { notInFooter: true, hint: "Leave empty to hide this box." })
+        ),
     },
     {
         title: "Footer text",
@@ -584,7 +636,11 @@ export const INITIAL_CONTENT = {
         ),
         categories: withIds(
             "category",
-            CATEGORIES.map(([title, file]) => ({ title, image: `/categories/${file}.png` }))
+            CATEGORIES.map(([title, file]) => ({
+                title,
+                image: `/categories/${file}.png`,
+                items: withIds(file, CATEGORY_ITEMS[file] ?? []),
+            }))
         ),
         clients: logos("client"),
         expertise: logos("expertise"),
@@ -615,6 +671,10 @@ export const INITIAL_CONTENT = {
         linkedin: "https://www.linkedin.com/company/sundaram-electricals/",
         instagram: "https://www.instagram.com/sundaramelectrical/",
         maps: "https://maps.app.goo.gl/sPzs3ob6yCWRWisM9?g_st=ic",
+        promiseGst: "GST Invoice",
+        promiseReplacement: "",
+        promiseOriginal: "100% Original Products",
+        promiseWarranty: "Warranty as per brand",
         tagline:
             "Local expertise, lasting partnerships. Delivering assurance you can rely on.",
         copyright: "© 2026 Sundaram Electronics. All rights reserved.",

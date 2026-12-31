@@ -77,10 +77,10 @@ function ProductsMenu({ label, href, categories, linkColor, open, setOpen }) {
                 <div id="products-menu" className="absolute inset-x-0 top-full px-5 md:px-10">
                     <div className="mx-auto max-h-[calc(100dvh-100px)] max-w-[1240px] overflow-y-auto rounded-xl border border-[#1C1C1C]/10 bg-white p-6 text-[#1C1C1C] shadow-xl">
                         <ul className="grid grid-cols-4 gap-x-4 gap-y-1">
-                            {categories.map(({ id, title }) => (
+                            {categories.map(({ id, slug, title }) => (
                                 <li key={id}>
                                     <a
-                                        href={`${href}#${id}`}
+                                        href={`${href}/${slug}`}
                                         onClick={() => setOpen(false)}
                                         className="flex h-full min-h-14 items-center rounded-lg px-4 py-2 text-[15px] leading-5 font-semibold transition-colors hover:bg-[#7B2D25]/8 hover:text-[#7B2D25]"
                                     >
@@ -428,10 +428,10 @@ const Navbar = forwardRef(function Navbar({ alwaysVisible = false, categories = 
                             </button>
                             {mobileProductsOpen && (
                                 <ul className="mt-4 grid w-full max-w-md grid-cols-2 gap-x-4 rounded-xl bg-white/10 p-4">
-                                    {[{ id: "", title: "View all categories" }, ...categories].map(({ id, title }) => (
+                                    {[{ id: "", title: "View all categories" }, ...categories].map(({ id, slug, title }) => (
                                         <li key={id} className={id ? "" : "col-span-2"}>
                                             <a
-                                                href={id ? `${link.href}#${id}` : link.href}
+                                                href={id ? `${link.href}/${slug}` : link.href}
                                                 onClick={() => setMenuOpen(false)}
                                                 className={`flex min-h-11 items-center py-1.5 text-[15px] leading-5 font-semibold ${id ? "" : "underline underline-offset-4"}`}
                                             >
