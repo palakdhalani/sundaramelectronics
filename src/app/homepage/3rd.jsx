@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function ThirdSection({ content, products }) {
   const [activeIndex, setActiveIndex] = useState(null);
@@ -76,9 +77,13 @@ export default function ThirdSection({ content, products }) {
                   </div>
 
                   {isActive && (
-                    <span className="whitespace-nowrap text-xl font-bold leading-tight tracking-wide text-white sm:text-2xl">
+                    <Link
+                      href="/product-categories"
+                      onClick={(e) => e.stopPropagation()}
+                      className="whitespace-nowrap text-xl font-bold leading-tight tracking-wide text-white underline-offset-4 hover:underline sm:text-2xl"
+                    >
                       {product.title}
-                    </span>
+                    </Link>
                   )}
                 </div>
               </div>
